@@ -1,2 +1,12 @@
 node_modules/
 .impeccable/
+.ui-review/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+BUILD_PLAN.md
+SPEC.md
+PROGRESS.md
+INDEX.md
+handoffs/
+tools/verify-site.mjs

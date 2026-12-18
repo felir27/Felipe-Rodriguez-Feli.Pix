@@ -4,8 +4,9 @@ const SITE = {
   name: "Felipe Rodriguez",
   tagline: "Photography",
   pitch: "Headshots, events, team and graduation photos in Miami and Atlanta.",
-  heroImage: "images/paddle-sunset.jpg",
+  heroImage: "images/steering.jpg",
   aboutImage: "images/backlit-driver.jpg",
+  highlights: ["images/cafe.jpg", "images/drummer.jpg", "images/zoom-burst.jpg"],
   location: "Miami & Atlanta",
   email: "feliperodriguezgomis@gmail.com",
   instagram: "https://www.instagram.com/feli.pix_/",
@@ -21,6 +22,18 @@ const SITE = {
   shootsIntro: "Shoots I've done for clients and teams: portraits, team photos and live events, photographed to a brief rather than for fun. If you'd like something similar, get in touch.",
 
   requestTypes: ["Headshots", "Event photography", "Graduation shoot", "Team / club photos", "Automotive shoot", "Something else"],
+  disciplines: [
+    { label: "Headshots", desc: "Individual, LinkedIn, or organization portraits" },
+    { label: "Graduation shoot", desc: "Cap-and-gown solo or group sessions around campus" },
+    { label: "Event photography", desc: "Live shows, stage sets, and private receptions" },
+    { label: "Team / club photos", desc: "Lead rosters, pit lane, and group portraits" },
+    { label: "Automotive shoot", desc: "Static framing, trackside motion, and detail studies" },
+    { label: "Something else", desc: "Editorial, travel, or custom location brief" },
+  ],
+  cities: [
+    { name: "Atlanta, GA", sub: "Georgia Tech campus & metro Atlanta" },
+    { name: "Miami, FL", sub: "Coral Gables, Brickell & South Florida" },
+  ],
 };
 
 const SUBJECTS = ["street", "motorsport", "sport", "landscape", "architectural", "wildlife", "portrait", "event"];
@@ -28,6 +41,7 @@ const COLORS = {
   red: "#c0392b", orange: "#d9772b", yellow: "#d8b43c", green: "#4f8a5b",
   blue: "#3a6ea8", purple: "#7d5a9e", neutral: "#8a8780",
 };
+const COLOR_ORDER = ["red", "orange", "yellow", "green", "blue", "purple", "neutral"];
 
 const CATEGORIES = [
   { slug: "frame", name: "Through the Frame", cover: "images/cave-cinque.jpg",
