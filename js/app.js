@@ -27,6 +27,7 @@
   const svgStar = () => svgIcon("10 2.5 12.4 7.4 17.8 8.2 13.9 12 14.8 17.4 10 14.8 5.2 17.4 6.1 12 2.2 8.2 7.6 7.4", "polygon");
   const svgCheck = () => svgIcon("M4.5 10.5 8.5 14.5 15.5 6.5");
   const svgArrowR = () => svgIcon("M4 10h12M11.5 5.5 16 10l-4.5 4.5");
+  const svgCheckDraw = () => { const s = svgCheck(); s.classList.add("ico-check-draw"); return s; };
 
   const fmtDate = (iso) => {
     const d = new Date(iso + "T12:00:00");
@@ -57,7 +58,63 @@
     const set = STEPS.filter((s) => s < w).map((s) => `images/${s}/${name} ${s}w`).concat(`${src} ${w}w`).join(", ");
     return { src, srcset: set, sizes: sizes || "100vw", width: w, height: h };
   }
-  const img = (src, alt, sizes, lazy = true) => el("img", { ...imgAttrs(src, sizes), alt: alt || "", loading: lazy ? "lazy" : null, decoding: lazy ? "async" : "sync" });
+  /* ---------- Motion helpers (soft-craft layer) ---------- */
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const canVT = () => typeof document.startViewTransition === "function" && !reduceMotion.matches;
+  const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+
+  // Skeleton handoff: frame shimmers (CSS) until the photo has decoded, then the photo fades up to full opacity.
+  function trackLoad(node) {
+    if (node.complete && node.naturalWidth) { node.dataset.loaded = "true"; return node; }
+    node.dataset.loaded = "false";
+    const done = () => { node.dataset.loaded = "true"; };
+    node.addEventListener("load", done, { once: true });
+    node.addEventListener("error", done, { once: true });
+    return node;
+  }
+  const waitForImg = (node) => (node.complete && node.naturalWidth)
+    ? Promise.resolve()
+    : Promise.race([node.decode ? node.decode().catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 350))]);
+  const inView = (node) => { const r = node.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
+
+  // Tap pill glide: one pill per group travels (spring) to the active item. Groups must be position: relative.
+  function makeGlide(group, getTarget) {
+    if (!group) return () => {};
+    const pill = el("span", { class: "glide no-anim", "aria-hidden": "true" });
+    group.prepend(pill);
+    let placed = false;
+    const update = (instant) => {
+      const t = getTarget();
+      if (!t || !t.offsetWidth) { pill.style.opacity = "0"; if (!t) placed = false; return; }
+      const snap = instant === true || !placed || reduceMotion.matches;
+      pill.classList.toggle("no-anim", snap);
+      pill.style.width = `${t.offsetWidth}px`;
+      pill.style.height = `${t.offsetHeight}px`;
+      pill.style.translate = `${t.offsetLeft}px ${t.offsetTop}px`;
+      pill.style.opacity = "1";
+      if (snap) { void pill.offsetWidth; requestAnimationFrame(() => pill.classList.remove("no-anim")); }
+      placed = true;
+      group.classList.add("has-glide");
+    };
+    if ("ResizeObserver" in window) new ResizeObserver(() => update(true)).observe(group);
+    return update;
+  }
+
+  // Button to progress: swap a button's contents and morph its width instead of jumping.
+  function morphButton(btn, kids, state) {
+    const w0 = btn.offsetWidth;
+    btn.replaceChildren(...kids);
+    if (state) btn.dataset.state = state; else delete btn.dataset.state;
+    if (reduceMotion.matches) return;
+    const w1 = btn.offsetWidth;
+    if (w0 && Math.abs(w1 - w0) > 1) btn.animate({ width: [`${w0}px`, `${w1}px`] }, { duration: 380, easing: EASE_OUT });
+    [...btn.children].forEach((k) => k.animate(
+      { opacity: [0, 1], filter: ["blur(4px)", "blur(0)"], transform: ["scale(0.85)", "none"] },
+      { duration: 300, easing: EASE_OUT }));
+  }
+
+  const img = (src, alt, sizes, lazy = true) => trackLoad(el("img", { ...imgAttrs(src, sizes), alt: alt || "", loading: lazy ? "lazy" : null, decoding: lazy ? "async" : "sync" }));
   const setImg = (node, src, sizes) => { const a = imgAttrs(src, sizes); ["srcset", "sizes", "width", "height"].forEach((k) => a[k] ? node.setAttribute(k, a[k]) : node.removeAttribute(k)); node.src = src; };
   const imgEl = (p, lazy = true, sizes) => img(p.src, p.title, sizes, lazy);
   const ratioOf = (src) => { const d = SIZE_MAP[src]; return d ? d[0] / d[1] : 1.5; };
@@ -84,6 +141,7 @@
 
     const heroPhoto = PHOTOS.find((p) => p.src === SITE.heroImage);
     setImg($("#hero-img"), SITE.heroImage, "(max-width: 820px) 100vw, 1040px");
+    trackLoad($("#hero-img"));
     $("#hero-img").alt = heroPhoto ? heroPhoto.title : SITE.name;
     const heroParts = [SITE.location, heroPhoto ? [heroPhoto.title, heroPhoto.settings].filter(Boolean).join(" — ") : ""].filter(Boolean);
     $("#hero-caption").textContent = heroParts.join(" · ");
@@ -102,7 +160,7 @@
           type: "button",
           class: "highlight-open",
           "aria-label": `Open ${p.title} full screen`,
-          onclick: () => openLightbox(hlList, idx),
+          onclick: (e) => openLightbox(hlList, idx, e.currentTarget),
         }, imgEl(p, false, `(max-width: 760px) 100vw, ${Math.round(1320 * r / hlTotalRatio)}px`)),
         el("figcaption", { class: "highlight-cap" },
           el("span", { class: "highlight-title", text: p.title }),
@@ -118,6 +176,7 @@
     const aboutPhoto = PHOTOS.find((p) => p.src === SITE.aboutImage) || PHOTOS[0];
     if (aboutPhoto) {
       setImg($("#about-img"), aboutPhoto.src, "(max-width: 820px) 100vw, 360px");
+      trackLoad($("#about-img"));
       $("#about-img").alt = aboutPhoto.title || "";
       const aboutPlace = [aboutPhoto.title, aboutPhoto.shoot ? (shootBySlug(aboutPhoto.shoot) || {}).name : "", aboutPhoto.settings].filter(Boolean).join(" · ");
       $("#about-cap").textContent = aboutPlace;
@@ -213,10 +272,12 @@
       $(`#wiz-step-btn-${n}`).addEventListener("click", () => goToStep(n));
     });
 
+    const flexGlide = makeGlide($("#wiz-flex"), () => $("#wiz-flex").querySelector('button[aria-pressed="true"]'));
     function syncWizard() {
       discWrap.querySelectorAll(".disc-card").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.val === wiz.type)));
       cityWrap.querySelectorAll(".city-card").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.val === wiz.city)));
       $("#wiz-flex").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.flex === wiz.flex)));
+      flexGlide();
 
       const timingStr = wiz.date ? `${fmtDate(wiz.date)} · ${wiz.flex}` : wiz.flex;
       $("#draft-type").textContent = wiz.type;
@@ -248,9 +309,9 @@
     copyBtn.addEventListener("click", () => {
       const done = () => {
         copyStatus.textContent = "Email address copied.";
-        copyBtn.textContent = "Copied";
+        if (copyBtn.dataset.state !== "done") morphButton(copyBtn, [svgCheckDraw(), el("span", { text: "Copied" })], "done");
         clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => { copyBtn.textContent = "Copy"; }, 2200);
+        copyTimer = setTimeout(() => morphButton(copyBtn, [el("span", { text: "Copy" })]), 2200);
       };
       try {
         navigator.clipboard.writeText(SITE.email).then(done, selectAddr);
@@ -298,10 +359,13 @@
         if (!window.__DISABLE_MAILTO_NAV__) location.href = mailto;
         status.className = "form-status ok";
         status.textContent = `Your email app should open with this request filled in; press Send there. If nothing opened, email ${SITE.email}.`;
+        showSubmitDone("Opened in your email app");
         return;
       }
 
-      btn.disabled = true; status.textContent = "Sending…";
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
+      btn.disabled = true; btn.setAttribute("aria-busy", "true"); status.textContent = "Sending…";
+      morphButton(btn, [el("span", { class: "btn-spinner", "aria-hidden": "true" }), el("span", { text: "Sending" })], "busy");
       try {
         const fd = new FormData(form);
         fd.set("request_type", wiz.type);
@@ -314,11 +378,25 @@
         syncWizard();
         status.className = "form-status ok";
         status.textContent = "Thanks, your request was sent. I'll reply within 48 hours.";
+        showSubmitDone("Request sent");
       } catch (err) {
         status.className = "form-status err";
         status.textContent = `Could not send (${err.message}). Please try again or email ${SITE.email}.`;
-      } finally { btn.disabled = false; }
+        resetSubmit();
+      } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
     });
+
+    let submitTimer = null;
+    function resetSubmit() {
+      clearTimeout(submitTimer);
+      if (btn.dataset.state) morphButton(btn, [el("span", { text: btn.dataset.label || "Send request" })]);
+    }
+    function showSubmitDone(label) {
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
+      clearTimeout(submitTimer);
+      morphButton(btn, [svgCheckDraw(), el("span", { text: label })], "done");
+      submitTimer = setTimeout(resetSubmit, 4500);
+    }
   }
 
   /* ---------- Portfolio (Case-Study Dossiers & Scrim-Free Series Plates) ---------- */
@@ -394,7 +472,7 @@
 
   function figure(p, list, lazy, sizes) {
     return el("figure", {},
-      el("button", { type: "button", class: "open", "aria-label": `Open ${p.title} full screen`, onclick: () => openLightbox(list, list.indexOf(p)) }, imgEl(p, lazy, sizes)),
+      el("button", { type: "button", class: "open", "aria-label": `Open ${p.title} full screen`, onclick: (e) => openLightbox(list, list.indexOf(p), e.currentTarget) }, imgEl(p, lazy, sizes)),
       el("figcaption", {}, el("span", { class: "t", text: p.title }),
         el("span", { class: "mono", text: [fmtDate(p.date), exif(p)].filter(Boolean).join(" · ") }),
         awardEl(p)));
@@ -440,6 +518,7 @@
   /* ---------- All photos: Chromatic Archive & Expanding Funnel Sort ---------- */
   const flt = { subject: null, color: null, year: "", sort: "new" };
   let filtered = [];
+  let filterGlides = [];
 
   function setupFilters() {
     $("#all-subtitle").textContent = `${PHOTOS.length} frames · Explore by pigment, subject, or sort order.`;
@@ -502,6 +581,8 @@
       Object.assign(flt, { subject: null, color: null, year: "", sort: "new" });
       syncFilters();
     });
+    const pressedIn = (sel) => () => $(sel).querySelector('button[aria-pressed="true"]');
+    filterGlides = ["#flt-color", "#flt-subject", "#flt-sort-group", "#flt-year-group"].map((sel) => makeGlide($(sel), pressedIn(sel)));
     syncFilters();
   }
 
@@ -511,6 +592,7 @@
     $("#flt-sort-group").querySelectorAll("button[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === flt.sort)));
     $("#flt-year-group").querySelectorAll("button[data-year]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.year || "") === flt.year)));
     $("#funnel-active-dot").hidden = flt.sort === "new" && !flt.year;
+    filterGlides.forEach((g) => g());
 
     const colorOrder = typeof COLOR_ORDER !== "undefined" ? COLOR_ORDER : Object.keys(COLORS);
     filtered = PHOTOS.filter((p) =>
@@ -534,7 +616,7 @@
     $("#grid").replaceChildren(...filtered.map((p, idx) =>
       el("button", {
         type: "button", class: "tile", "data-color": p.color || "neutral",
-        "aria-label": `Open ${p.title}`, onclick: () => openLightbox(filtered, idx),
+        "aria-label": `Open ${p.title}`, onclick: (e) => openLightbox(filtered, idx, e.currentTarget),
       },
       el("span", { class: "tile-frame" }, imgEl(p, true, "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 440px")),
       el("span", { class: "tile-cap" },
@@ -553,22 +635,58 @@
       if (n) n.inert = state;
     });
   };
-  function openLightbox(list, idx) {
+  // The opened photo grows out of its thumbnail (shared-element View Transition; same ratio, so no distortion).
+  let lbOrigin = null;
+  function openLightbox(list, idx, originBtn) {
     lastFocus = document.activeElement;
-    lbList = list;
-    lb = idx;
-    $("#lightbox").hidden = false;
-    setBgInert(true);
-    document.body.style.overflow = "hidden";
-    renderFilmstrip();
-    drawLightbox();
-    $("#lb-close").focus();
+    const thumb = originBtn && originBtn.querySelector("img");
+    lbOrigin = thumb ? { img: thumb, list, idx } : null;
+    const lbImg = $("#lb-img");
+    const show = () => {
+      lbList = list;
+      lb = idx;
+      $("#lightbox").hidden = false;
+      setBgInert(true);
+      document.body.style.overflow = "hidden";
+      renderFilmstrip();
+      drawLightbox();
+      $("#lb-close").focus({ preventScroll: true });
+    };
+    if (!canVT() || !thumb || thumb.dataset.loaded === "false" || !inView(thumb)) {
+      $("#lightbox").classList.add("lb-fade");
+      show();
+      return;
+    }
+    thumb.style.viewTransitionName = "lb-photo";
+    const vt = document.startViewTransition(async () => {
+      thumb.style.viewTransitionName = "";
+      show();
+      lbImg.style.viewTransitionName = "lb-photo";
+      await waitForImg(lbImg);
+    });
+    vt.finished.finally(() => { lbImg.style.viewTransitionName = ""; });
   }
   function closeLightbox() {
-    $("#lightbox").hidden = true;
-    setBgInert(false);
-    document.body.style.overflow = "";
-    lastFocus && lastFocus.focus();
+    const lbImg = $("#lb-img");
+    const o = lbOrigin;
+    const hide = () => {
+      $("#lightbox").hidden = true;
+      $("#lightbox").classList.remove("lb-fade");
+      lbImg.classList.remove("is-settling", "is-leaving");
+      lbImg.style.transform = "";
+      setBgInert(false);
+      document.body.style.overflow = "";
+      lastFocus && lastFocus.focus({ preventScroll: true });
+    };
+    // Shrink back into the thumbnail only if we are still on the photo that was opened.
+    if (!canVT() || !o || o.list !== lbList || o.idx !== lb || !o.img.isConnected) { hide(); return; }
+    lbImg.style.viewTransitionName = "lb-photo";
+    const vt = document.startViewTransition(() => {
+      lbImg.style.viewTransitionName = "";
+      hide();
+      if (inView(o.img)) o.img.style.viewTransitionName = "lb-photo";
+    });
+    vt.finished.finally(() => { o.img.style.viewTransitionName = ""; });
   }
   function renderFilmstrip() {
     $("#lb-filmstrip").replaceChildren(...lbList.map((p, i) =>
@@ -615,14 +733,51 @@
     });
     $("#lb-wrap").addEventListener("click", (e) => { if (e.target === $("#lb-wrap")) closeLightbox(); });
 
-    let touchX = null;
-    $("#lb-wrap").addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
-    $("#lb-wrap").addEventListener("touchend", (e) => {
-      if (touchX == null) return;
-      const dx = e.changedTouches[0].clientX - touchX;
-      touchX = null;
-      if (Math.abs(dx) >= 45) stepLightbox(dx < 0 ? 1 : -1);
+    // Velocity tilt swipe: the photo follows the finger, leans with swipe speed, and flicks to the next frame.
+    const wrap = $("#lb-wrap"), lbImg = $("#lb-img");
+    let sx = null, sy = 0, lastX = 0, lastT = 0, vx = 0, dragging = false;
+    const settle = () => { lbImg.classList.remove("is-leaving"); lbImg.classList.add("is-settling"); lbImg.style.transform = ""; };
+    wrap.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 1) { sx = null; return; }
+      const t = e.touches[0];
+      sx = lastX = t.clientX; sy = t.clientY; lastT = e.timeStamp; vx = 0; dragging = false;
+      lbImg.classList.remove("is-settling", "is-leaving");
     }, { passive: true });
+    wrap.addEventListener("touchmove", (e) => {
+      if (sx == null) return;
+      if (e.touches.length > 1) { sx = null; settle(); return; }
+      const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (!dragging) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; dragging = true; }
+      const dt = Math.max(1, e.timeStamp - lastT);
+      vx = 0.8 * ((t.clientX - lastX) / dt) + 0.2 * vx;
+      lastX = t.clientX; lastT = e.timeStamp;
+      if (reduceMotion.matches) return;
+      const tilt = Math.max(-5, Math.min(5, vx * 4));
+      lbImg.style.transform = `translateX(${dx.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+    }, { passive: true });
+    const endSwipe = (e) => {
+      if (sx == null) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      sx = null;
+      if (!dragging) return;
+      dragging = false;
+      const flick = Math.abs(vx) > 0.45 && Math.abs(dx) > 20;
+      const dir = (Math.abs(dx) >= 60 || flick) ? (dx < 0 ? 1 : -1) : 0;
+      if (!dir) { settle(); return; }
+      if (reduceMotion.matches || lbList.length < 2) { settle(); if (lbList.length > 1) stepLightbox(dir); return; }
+      lbImg.classList.remove("is-settling");
+      lbImg.classList.add("is-leaving");
+      lbImg.style.transform = `translateX(${-dir * innerWidth}px) rotate(${-dir * 6}deg)`;
+      setTimeout(() => {
+        lbImg.classList.remove("is-leaving");
+        stepLightbox(dir);
+        lbImg.style.transform = `translateX(${dir * innerWidth * 0.35}px)`;
+        void lbImg.offsetWidth;
+        settle();
+      }, 190);
+    };
+    wrap.addEventListener("touchend", endSwipe, { passive: true });
+    wrap.addEventListener("touchcancel", (e) => { if (sx != null) { sx = null; dragging = false; settle(); } }, { passive: true });
   }
 
   /* ---------- Keyboard ---------- */
@@ -677,6 +832,7 @@
     document.querySelectorAll("[data-nav]").forEach((a) => {
       if (a.dataset.nav === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    navGlide();
     closeMenu();
   }
   document.addEventListener("click", (e) => {
@@ -690,10 +846,24 @@
     $("#menu-btn").setAttribute("aria-expanded", "false");
     $("#menu-btn").textContent = "Menu";
   }
+  // Desktop nav: the pill follows the hovered link and rests on the current page.
+  let navHover = null;
+  const navGlide = makeGlide($("#nav"), () => navHover || $("#nav").querySelector('a[aria-current="page"]'));
+  $("#nav").addEventListener("pointerover", (e) => {
+    const a = e.target.closest("a");
+    if (a && finePointer.matches && a !== navHover) { navHover = a; navGlide(); }
+  });
+  $("#nav").addEventListener("pointerleave", () => { navHover = null; navGlide(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => navGlide(true));
+
   function setupMenu() {
     $("#menu-btn").addEventListener("click", () => {
       const open = !$("#nav").classList.contains("open");
       if (open) {
+        // Origin-aware: the sheet grows out of the Menu button's centre.
+        const nav = $("#nav"), mb = $("#menu-btn");
+        nav.style.setProperty("--menu-origin",
+          `${Math.round(mb.offsetLeft + mb.offsetWidth / 2 - nav.offsetLeft)}px ${Math.round(mb.offsetTop + mb.offsetHeight / 2 - nav.offsetTop)}px`);
         $("#nav").classList.add("open");
         $("#menu-btn").setAttribute("aria-expanded", "true");
         $("#menu-btn").textContent = "Close";
@@ -716,13 +886,41 @@
     b.title = dark ? "Switch to alabaster light mode" : "Switch to darkroom mode";
   }
   function setupTheme() {
-    $("#theme-toggle").addEventListener("click", () => {
+    $("#theme-toggle").addEventListener("click", (e) => {
       const next = currentTheme() === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) {}
-      syncSwitch();
+      const apply = () => {
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (err) {}
+        syncSwitch();
+      };
+      if (!canVT()) { apply(); return; }
+      // The new theme spreads out in a circle from the switch itself.
+      const root = document.documentElement;
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      root.style.setProperty("--vt-x", `${x}px`);
+      root.style.setProperty("--vt-y", `${y}px`);
+      root.style.setProperty("--vt-r", `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
+      root.classList.add("vt-theme");
+      document.startViewTransition(apply).finished.finally(() => root.classList.remove("vt-theme"));
     });
     syncSwitch();
+  }
+
+  /* ---------- Magnetic buttons (fine pointers only) ---------- */
+  function setupMagnetic() {
+    document.querySelectorAll("[data-magnetic]").forEach((b) => {
+      let base = null;
+      b.addEventListener("pointerenter", () => { base = b.getBoundingClientRect(); });
+      b.addEventListener("pointermove", (e) => {
+        if (!finePointer.matches || reduceMotion.matches || !base) return;
+        const dx = e.clientX - (base.left + base.width / 2), dy = e.clientY - (base.top + base.height / 2);
+        const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+        b.classList.add("is-magnet");
+        b.style.translate = `${clamp(dx * 0.22, 8).toFixed(1)}px ${clamp(dy * 0.3, 5).toFixed(1)}px`;
+      });
+      b.addEventListener("pointerleave", () => { base = null; b.classList.remove("is-magnet"); b.style.translate = ""; });
+    });
   }
 
   /* ---------- Boot ---------- */
@@ -733,6 +931,7 @@
   setupLightbox();
   setupMenu();
   setupTheme();
+  setupMagnetic();
   window.addEventListener("hashchange", route);
   route();
 })();
