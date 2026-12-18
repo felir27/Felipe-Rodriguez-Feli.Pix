@@ -45,13 +45,10 @@
     <div class="hero">
       <div class="hero-frame">
         <img id="hero-img" alt="">
+        <p class="hero-caption mono" id="hero-caption"></p>
         <div class="hero-plate">
-          <div class="hero-plate-left">
-            <p class="eyebrow hero-meta-line" id="hero-caption"></p>
-            <h1 data-site="name"></h1>
-          </div>
+          <h1 data-site="name"></h1>
           <div class="hero-plate-right">
-            <p class="hero-pitch" data-site="pitch"></p>
             <div class="hero-actions">
               <a class="btn-primary" href="#portfolio" data-magnetic>
                 <span>View portfolio</span>
@@ -64,15 +61,14 @@
       </div>
     </div>
 
-    <section class="darkroom-band" id="highlights" aria-label="In the darkroom — Selected highlights">
+    <section class="darkroom-band" id="highlights" aria-label="Selected highlights">
       <div class="wrap">
         <div class="darkroom-head">
           <div>
-            <p class="eyebrow">In the darkroom &middot; Selected highlights</p>
             <h2>Night, stage &amp; trackside frames.</h2>
           </div>
           <a class="darkroom-link mono" href="#all" id="highlights-all-link" data-magnetic>
-            <span id="highlights-count">Explore all frames</span>
+            <span>All photos</span>
             <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></svg>
           </a>
         </div>
@@ -83,7 +79,6 @@
     <section class="section" id="about">
       <div class="wrap about-grid">
         <div class="about-copy">
-          <p class="eyebrow">About</p>
           <h2>Hi, I'm <span data-site="first"></span>.</h2>
           <div id="about-text"></div>
           <dl class="ledger" id="about-facts"></dl>
@@ -99,7 +94,7 @@
       <div class="wrap">
         <div class="booking-head">
           <h2>Work together in Miami or Atlanta.</h2>
-          <p class="page-intro">Share what you have in mind across three quick steps and I'll reply within 48 hours.</p>
+          <p class="page-intro">Tell me what you have in mind and I'll reply within 48 hours.</p>
         </div>
 
         <div class="wizard-grid">
@@ -107,25 +102,17 @@
             <nav class="step-track" aria-label="Booking steps">
               <button class="step-item active" id="wiz-step-btn-1" type="button" data-step="1" aria-current="step">
                 <span class="step-num" id="wiz-num-1">01</span>
-                <span><strong>01 Shoot type</strong><span id="wiz-sub-1">Choose a discipline</span></span>
+                <span><strong>Shoot type</strong><span id="wiz-sub-1">Choose a discipline</span></span>
               </button>
               <button class="step-item" id="wiz-step-btn-2" type="button" data-step="2">
                 <span class="step-num" id="wiz-num-2">02</span>
-                <span><strong>02 Date &amp; city</strong><span id="wiz-sub-2">Where and when</span></span>
+                <span><strong>Date &amp; city</strong><span id="wiz-sub-2">Where and when</span></span>
               </button>
               <button class="step-item" id="wiz-step-btn-3" type="button" data-step="3">
                 <span class="step-num" id="wiz-num-3">03</span>
-                <span><strong>03 Details &amp; send</strong><span id="wiz-sub-3">Your info &amp; brief</span></span>
+                <span><strong>Details &amp; send</strong><span id="wiz-sub-3">Your info &amp; brief</span></span>
               </button>
             </nav>
-
-            <div class="summary-box" aria-live="polite">
-              <p class="eyebrow">Session draft</p>
-              <div class="summary-row"><span>Type</span><strong id="draft-type"></strong></div>
-              <div class="summary-row"><span>City</span><strong id="draft-city"></strong></div>
-              <div class="summary-row"><span>Timing</span><strong id="draft-timing"></strong></div>
-              <p class="sla-note mono">Usually replies within 48 hours.</p>
-            </div>
 
             <div class="contact-direct mono">
               <span>Or email</span>
@@ -143,14 +130,13 @@
             <div class="wiz-panel" id="wiz-panel-1">
               <div class="wizard-card-head">
                 <div>
-                  <p class="eyebrow">Step 1 of 3</p>
                   <h3>What are we photographing?</h3>
                 </div>
               </div>
               <div class="disc-grid" id="wiz-disciplines"></div>
               <div class="wizard-foot wizard-foot-end">
                 <button class="btn-primary" type="button" id="wiz-next-1">
-                  <span>Continue to Date &amp; City</span>
+                  <span>Continue</span>
                   <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></svg>
                 </button>
               </div>
@@ -159,7 +145,6 @@
             <div class="wiz-panel" id="wiz-panel-2" hidden>
               <div class="wizard-card-head">
                 <div>
-                  <p class="eyebrow">Step 2 of 3</p>
                   <h3>When &amp; Where</h3>
                 </div>
                 <button class="chosen-pill" type="button" id="wiz-change-type">
@@ -193,7 +178,7 @@
                   <span>Back</span>
                 </button>
                 <button class="btn-primary" type="button" id="wiz-next-2">
-                  <span>Continue to Brief</span>
+                  <span>Continue</span>
                   <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></svg>
                 </button>
               </div>
@@ -202,7 +187,6 @@
             <div class="wiz-panel" id="wiz-panel-3" hidden>
               <div class="wizard-card-head">
                 <div>
-                  <p class="eyebrow">Step 3 of 3</p>
                   <h3>Details &amp; Send</h3>
                 </div>
                 <div class="chosen-pill-static mono" id="pill-summary-3"></div>
@@ -263,7 +247,6 @@
             <span class="pigment-strip" id="archive-pigment-strip" aria-hidden="true"></span>
             <span class="archive-entry-text">
               <strong id="archive-entry-title">All photos</strong>
-              <span class="mono" id="archive-entry-sub"></span>
             </span>
             <svg class="ico-inline archive-entry-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></svg>
           </a>
@@ -282,7 +265,6 @@
       </a>
       <div class="cat-head-row">
         <h1 class="page-title" id="cat-title"></h1>
-        <span class="mono cat-count" id="cat-count"></span>
       </div>
       <p class="shoot-meta mono" id="cat-meta" hidden></p>
       <p class="page-intro" id="cat-blurb"></p>
@@ -294,12 +276,7 @@
   <!-- ALL PHOTOS: Chromatic Archive + Expanding Funnel Sort -->
   <section class="view page-top" id="view-all" aria-label="All photos" hidden>
     <div class="wrap">
-      <a class="back mono" href="#portfolio">
-        <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4M8.5 5.5 4 10l4.5 4.5"/></svg>
-        <span>Portfolio</span>
-      </a>
       <h1 class="page-title">All photos</h1>
-      <p class="page-intro" id="all-subtitle"></p>
 
       <div class="filter-deck" role="region" aria-label="Archive filters">
         <div class="filter-top-row">
@@ -344,7 +321,7 @@
 
 <footer class="wrap site-footer mono">
   <span id="footer-copy"></span>
-  <a href="#home">Back to top</a>
+  <button class="linkish" type="button" id="to-top">Back to top</button>
 </footer>
 
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">

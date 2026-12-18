@@ -3,7 +3,6 @@
 const SITE = {
   name: "Felipe Rodriguez",
   tagline: "Photography",
-  pitch: "Headshots, events, team and graduation photos in Miami and Atlanta.",
   heroImage: "images/steering.jpg",
   aboutImage: "images/backlit-driver.jpg",
   highlights: ["images/cafe.jpg", "images/drummer.jpg", "images/zoom-burst.jpg"],
@@ -19,7 +18,7 @@ const SITE = {
   ],
   aboutShoots: ["Headshots", "Events", "Team photos", "Graduation", "Automotive"],
 
-  shootsIntro: "Shoots I've done for clients and teams: portraits, team photos and live events, photographed to a brief rather than for fun. If you'd like something similar, get in touch.",
+  shootsIntro: "Shoots I've done for clients and teams: portraits, team photos and live events, photographed to a brief rather than for fun.",
 
   requestTypes: ["Headshots", "Event photography", "Graduation shoot", "Team / club photos", "Automotive shoot", "Something else"],
   disciplines: [

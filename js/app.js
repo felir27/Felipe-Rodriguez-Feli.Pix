@@ -137,21 +137,19 @@
     set("name", SITE.name);
     set("first", first);
     set("initials", initials);
-    set("pitch", SITE.pitch || "");
 
     const heroPhoto = PHOTOS.find((p) => p.src === SITE.heroImage);
     setImg($("#hero-img"), SITE.heroImage, "(max-width: 820px) 100vw, 1040px");
     trackLoad($("#hero-img"));
     $("#hero-img").alt = heroPhoto ? heroPhoto.title : SITE.name;
-    const heroParts = [SITE.location, heroPhoto ? [heroPhoto.title, heroPhoto.settings].filter(Boolean).join(" — ") : ""].filter(Boolean);
-    $("#hero-caption").textContent = heroParts.join(" · ");
+    $("#hero-caption").textContent = heroPhoto ? [heroPhoto.title, heroPhoto.settings].filter(Boolean).join(" — ") : "";
+    $("#hero-caption").hidden = !heroPhoto;
 
     // Recessed Darkroom Highlights band
     const hlList = (SITE.highlights || [])
       .map((src) => PHOTOS.find((p) => p.src === src))
       .filter(Boolean);
     $("#highlights").hidden = hlList.length === 0;
-    $("#highlights-count").textContent = `Explore all ${PHOTOS.length} frames`;
     const hlTotalRatio = hlList.reduce((acc, p) => acc + ratioOf(p.src), 0) || 1;
     $("#highlights-row").replaceChildren(...hlList.map((p, idx) => {
       const r = ratioOf(p.src);
@@ -182,11 +180,7 @@
       $("#about-cap").textContent = aboutPlace;
     }
 
-    const years = PHOTOS.map((p) => p.date.slice(0, 4)).sort();
     const facts = [
-      ["Based in", SITE.location, false],
-      ["Shoots", (SITE.aboutShoots || SUBJECTS).join(", "), false],
-      ["Archive", years.length ? `${years[0]}–${years[years.length - 1]} · ${PHOTOS.length} frames` : "", false],
       ["Awards", PHOTOS.filter((p) => p.award).map((p) => `“${p.title}”: ${p.award}`).join("; "), true],
     ].filter(([, v]) => v);
     $("#about-facts").replaceChildren(...facts.map(([k, v, isAward]) =>
@@ -198,6 +192,7 @@
     if (!SITE.formEndpoint) $("#f-submit").textContent = "Email this request";
     $("#contact-email").textContent = SITE.email;
     if (SITE.instagram) { const ig = $("#contact-ig"); ig.href = SITE.instagram; ig.hidden = false; }
+    $("#to-top").addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
     $("#footer-copy").textContent = `© ${new Date().getFullYear()} ${SITE.name}`;
     document.title = `${SITE.name} | ${SITE.tagline}`;
   }
@@ -280,9 +275,6 @@
       flexGlide();
 
       const timingStr = wiz.date ? `${fmtDate(wiz.date)} · ${wiz.flex}` : wiz.flex;
-      $("#draft-type").textContent = wiz.type;
-      $("#draft-city").textContent = wiz.city;
-      $("#draft-timing").textContent = timingStr;
       $("#pill-type-val").textContent = wiz.type;
       $("#pill-summary-3").textContent = `${wiz.type} · ${wiz.city}`;
       $("#wiz-sub-1").textContent = wiz.type;
@@ -405,18 +397,15 @@
     $("#archive-pigment-strip").replaceChildren(
       ...order.filter((k) => COLORS[k]).map((k) => el("span", { style: `background:${COLORS[k]}` }))
     );
-    $("#archive-entry-title").textContent = `All ${PHOTOS.length} Photos — Chromatic Archive`;
-    $("#archive-entry-sub").textContent = "Browse by pigment, subject, or year";
 
     const coverOf = (c) => c.cover || (photosIn(c.slug)[0] || {}).src;
     $("#cats").replaceChildren(...photoRows(CATEGORIES, coverOf, (c, perRow) => {
-      const n = photosIn(c.slug).length;
       return el("a", { class: "series-plate", href: `#cat-${c.slug}` },
         el("span", { class: "series-plate-frame" },
           img(coverOf(c), c.name, perRow === 2 ? "(max-width: 760px) 100vw, 640px" : "(max-width: 760px) 100vw, 430px")),
         el("span", { class: "series-plate-foot" },
           el("h3", { text: c.name }),
-          el("span", { class: "series-plate-count mono" }, `${String(n).padStart(2, "0")} frames`, svgArrowR())));
+          el("span", { class: "series-plate-count mono" }, svgArrowR())));
     }, "cats-row"));
 
     $("#shoots").hidden = SHOOT_LIST.length === 0;
@@ -425,13 +414,11 @@
     const shootRows = [];
     for (let i = 0; i < SHOOT_LIST.length; i += 3) shootRows.push(SHOOT_LIST.slice(i, i + 3));
     $("#shoot-grid").replaceChildren(...shootRows.map((row) => el("div", { class: "photo-row shoots-row" }, row.map((sh) => {
-      const count = photosInShoot(sh.slug).length;
       return el("a", { class: "shoot", href: `#shoot-${sh.slug}`, style: `flex: ${ratioOf(shootCover(sh)).toFixed(4)} 1 0` },
         el("span", { class: "frame" }, img(shootCover(sh), sh.name, "(max-width: 700px) 100vw, 440px")),
         el("span", { class: "dossier-meta mono" }, el("span", { class: "tag", text: sh.type || "" }), el("span", { class: "date", text: fmtMonth(sh.date) })),
-        el("h3", { text: sh.name }),
-        el("p", { class: "client", text: [sh.client, sh.location, sh.blurb].filter(Boolean).join(" · ") }),
-        el("span", { class: "dossier-link mono" }, `View shoot (${count} frames)`, svgArrowR()));
+        el("h3", {}, sh.name, el("span", { class: "dossier-link" }, svgArrowR())),
+        sh.location ? el("p", { class: "client", text: sh.location }) : null);
     }))));
   }
 
@@ -485,14 +472,13 @@
     if (!c) { location.hash = isShoot ? "shoots" : "portfolio"; return; }
     const list = isShoot ? photosInShoot(slug) : photosIn(slug);
     $("#cat-title").textContent = c.name;
-    $("#cat-count").textContent = `${String(list.length).padStart(2, "0")} FRAMES`;
     $("#cat-blurb").textContent = c.blurb || "";
     const back = $("#cat-back");
     back.href = isShoot ? "#shoots" : "#portfolio";
     $("#cat-back-text").textContent = isShoot ? "Past shoots" : "Portfolio";
     const meta = $("#cat-meta");
     meta.hidden = !isShoot;
-    if (isShoot) meta.replaceChildren(...[c.type, fmtMonth(c.date), c.client, c.location].filter(Boolean)
+    if (isShoot) meta.replaceChildren(...[c.type, fmtMonth(c.date), c.client !== c.name && !/^private/i.test(c.client || "") ? c.client : "", c.location].filter(Boolean)
       .map((t, i) => el("span", { class: i === 0 ? "tag" : null, text: t })));
     const target = rowTarget();
     seqState = { slug, kind, target };
@@ -522,7 +508,6 @@
   let filterGlides = [];
 
   function setupFilters() {
-    $("#all-subtitle").textContent = `${PHOTOS.length} frames · Explore by pigment, subject, or sort order.`;
 
     const colorRow = $("#flt-color");
     const colorOrder = typeof COLOR_ORDER !== "undefined" ? COLOR_ORDER : Object.keys(COLORS);
@@ -612,7 +597,7 @@
 
     const any = flt.subject || flt.color || flt.year;
     $("#clear-filters").hidden = !any && flt.sort === "new";
-    $("#result-count").textContent = `${filtered.length} of ${PHOTOS.length} frames`;
+    $("#result-count").textContent = any ? `${filtered.length} of ${PHOTOS.length}` : "";
     $("#grid-empty").hidden = filtered.length > 0;
     $("#grid").replaceChildren(...filtered.map((p, idx) =>
       el("button", {
@@ -624,7 +609,7 @@
         el("span", { class: "tile-title-row" },
           el("span", { class: "tile-swatch", style: `background:${COLORS[p.color] || "#888"}`, "aria-hidden": "true" }),
           el("span", { text: p.title })),
-        el("span", { class: "mono tile-sub", text: [fmtDate(p.date), p.subject, p.settings].filter(Boolean).join(" · ") }),
+        el("span", { class: "mono tile-sub", text: [fmtDate(p.date), p.settings].filter(Boolean).join(" · ") }),
         p.award ? el("span", { class: "mono tile-award" }, svgStar(), ` ${p.award}`) : null))));
     scanReveal($("#grid"));
   }
@@ -725,7 +710,7 @@
     setImg($("#lb-img"), p.src, "100vw");
     $("#lb-img").alt = p.title;
     const cat = p.shoot ? shootBySlug(p.shoot) : catBySlug(p.category);
-    $("#lb-count").textContent = `${String(lb + 1).padStart(2, "0")} / ${String(lbList.length).padStart(2, "0")}${cat ? ` · ${cat.name}` : ""}`;
+    $("#lb-count").textContent = `${String(lb + 1).padStart(2, "0")} / ${String(lbList.length).padStart(2, "0")}`;
     $("#lb-cap").className = lbInfoOpen ? "" : "lb-meta-hidden";
     $("#lb-cap").replaceChildren(
       el("span", { class: "t", text: p.title }),
