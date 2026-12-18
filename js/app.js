@@ -73,9 +73,9 @@
     node.addEventListener("error", done, { once: true });
     return node;
   }
-  const waitForImg = (node) => (node.complete && node.naturalWidth)
+  const waitForImg = (node, ms = 350) => (node.complete && node.naturalWidth)
     ? Promise.resolve()
-    : Promise.race([node.decode ? node.decode().catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 350))]);
+    : Promise.race([node.decode ? node.decode().catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, ms))]);
   const inView = (node) => { const r = node.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
 
   // Tap pill glide: one pill per group travels (spring) to the active item. Groups must be position: relative.
@@ -507,6 +507,7 @@
           return f;
         }));
     }) : [el("p", { class: "empty", text: "No photos here yet." })]));
+    scanReveal($("#sequence"));
     const group = isShoot ? SHOOT_LIST : CATEGORIES;
     const ci = group.indexOf(c), nxt = group[(ci + 1) % group.length];
     const nl = $("#cat-next-link");
@@ -625,6 +626,7 @@
           el("span", { text: p.title })),
         el("span", { class: "mono tile-sub", text: [fmtDate(p.date), p.subject, p.settings].filter(Boolean).join(" · ") }),
         p.award ? el("span", { class: "mono tile-award" }, svgStar(), ` ${p.award}`) : null))));
+    scanReveal($("#grid"));
   }
 
   /* ---------- Curator's Lightbox + Natural-Ratio Filmstrip ---------- */
@@ -636,9 +638,17 @@
     });
   };
   // The opened photo grows out of its thumbnail (shared-element View Transition; same ratio, so no distortion).
-  let lbOrigin = null;
+  const EASE_APPLE = "cubic-bezier(0.28, 0.11, 0.32, 1)";
+  let lbOrigin = null, lbClosing = false;
+  function staggerChrome() {
+    const box = $("#lightbox");
+    box.classList.remove("lb-enter"); void box.offsetWidth; box.classList.add("lb-enter");
+    clearTimeout(staggerChrome.t);
+    staggerChrome.t = setTimeout(() => box.classList.remove("lb-enter"), 1200);
+  }
   function openLightbox(list, idx, originBtn) {
     lastFocus = document.activeElement;
+    lbClosing = false;
     const thumb = originBtn && originBtn.querySelector("img");
     lbOrigin = thumb ? { img: thumb, list, idx } : null;
     const lbImg = $("#lb-img");
@@ -650,6 +660,7 @@
       document.body.style.overflow = "hidden";
       renderFilmstrip();
       drawLightbox();
+      if (!reduceMotion.matches) staggerChrome();
       $("#lb-close").focus({ preventScroll: true });
     };
     if (!canVT() || !thumb || thumb.dataset.loaded === "false" || !inView(thumb)) {
@@ -667,19 +678,30 @@
     vt.finished.finally(() => { lbImg.style.viewTransitionName = ""; });
   }
   function closeLightbox() {
-    const lbImg = $("#lb-img");
+    if (lbClosing || $("#lightbox").hidden) return;
+    const box = $("#lightbox"), lbImg = $("#lb-img");
     const o = lbOrigin;
     const hide = () => {
-      $("#lightbox").hidden = true;
-      $("#lightbox").classList.remove("lb-fade");
+      box.hidden = true;
+      box.classList.remove("lb-fade", "lb-enter");
+      box.getAnimations().forEach((a) => a.cancel());
+      $("#lb-wrap").querySelectorAll(".lb-ghost").forEach((g) => g.remove());
+      lbImg.getAnimations().forEach((a) => a.cancel());
       lbImg.classList.remove("is-settling", "is-leaving");
-      lbImg.style.transform = "";
+      lbImg.style.transform = ""; lbImg.style.opacity = "";
       setBgInert(false);
       document.body.style.overflow = "";
       lastFocus && lastFocus.focus({ preventScroll: true });
+      lbClosing = false;
     };
-    // Shrink back into the thumbnail only if we are still on the photo that was opened.
-    if (!canVT() || !o || o.list !== lbList || o.idx !== lb || !o.img.isConnected) { hide(); return; }
+    lbClosing = true;
+    if (reduceMotion.matches) { hide(); return; }
+    // Shrink back into the thumbnail if we are still on the photo that was opened; otherwise fade out gently.
+    const back = canVT() && o && o.list === lbList && o.idx === lb && o.img.isConnected && !$("#lb-wrap").querySelector(".lb-ghost");
+    if (!back) {
+      box.animate({ opacity: [1, 0] }, { duration: 340, easing: EASE_APPLE, fill: "forwards" }).finished.then(hide, hide);
+      return;
+    }
     lbImg.style.viewTransitionName = "lb-photo";
     const vt = document.startViewTransition(() => {
       lbImg.style.viewTransitionName = "";
@@ -694,7 +716,7 @@
         type: "button",
         class: "lb-thumb",
         "aria-label": `View ${p.title}`,
-        onclick: () => { lb = i; drawLightbox(); },
+        onclick: () => goToFrame(i, i > lb ? 1 : -1),
       }, img(p.src, p.title, "800px", true))
     ));
   }
@@ -717,10 +739,58 @@
       if (active) t.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
     });
   }
-  function stepLightbox(d) {
-    lb = (lb + d + lbList.length) % lbList.length; drawLightbox();
-    const n = lbList[(lb + d + lbList.length) % lbList.length];
+  // Frame-to-frame: the current photo is held as a "ghost" until the next one has decoded, then the two
+  // crossfade with a short drift in the direction of travel. Each photo keeps its own size (never stretched).
+  let frameToken = null;
+  function goToFrame(i, dir, fling) {
+    if (i === lb || !lbList[i]) return;
+    const lbImg = $("#lb-img"), wrap = $("#lb-wrap");
+    const shown = lbImg.complete && lbImg.naturalWidth && lbImg.style.opacity !== "0";
+    if (reduceMotion.matches || (!shown && !wrap.querySelector(".lb-ghost"))) {
+      wrap.querySelectorAll(".lb-ghost").forEach((g) => g.remove());
+      lbImg.getAnimations().forEach((a) => a.cancel());
+      lbImg.style.opacity = ""; lbImg.style.transform = "";
+      lb = i; drawLightbox(); return;
+    }
+    let ghost;
+    if (shown) {
+      wrap.querySelectorAll(".lb-ghost").forEach((g) => g.remove());
+      ghost = lbImg.cloneNode();
+      ghost.removeAttribute("id");
+      ghost.className = "lb-ghost";
+      ghost.alt = "";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.style.opacity = "";
+      wrap.append(ghost);
+    } else {
+      ghost = wrap.querySelector(".lb-ghost"); // still showing an earlier frame: keep holding it
+      ghost.getAnimations().forEach((a) => a.cancel());
+    }
+    const from = ghost.style.transform || "none";
+    lbImg.getAnimations().forEach((a) => a.cancel());
+    lbImg.classList.remove("is-settling", "is-leaving");
+    lbImg.style.transform = "";
+    lbImg.style.opacity = "0";
+    lb = i; drawLightbox();
+    $("#lb-cap").animate({ opacity: [0, 1], transform: ["translateY(6px)", "none"] }, { duration: 520, easing: EASE_APPLE });
+    const token = frameToken = {};
+    waitForImg(lbImg, 2500).then(() => {
+      if (frameToken !== token || $("#lightbox").hidden) return;
+      const drift = fling ? 90 : 40;
+      ghost.animate(
+        { opacity: [1, 0], transform: [from, fling ? `translateX(${-dir * innerWidth * 0.55}px) rotate(${-dir * 5}deg)` : `translateX(${-dir * drift}px)`] },
+        { duration: fling ? 380 : 300, easing: EASE_OUT, fill: "forwards" }
+      ).finished.then(() => ghost.remove(), () => {});
+      lbImg.style.opacity = "";
+      // Dip through the darkroom: the outgoing frame clears first, then the next one settles in.
+      lbImg.animate({ opacity: [0, 1], transform: [`translateX(${dir * drift}px)`, "none"] }, { duration: 640, delay: fling ? 90 : 150, easing: EASE_APPLE, fill: "backwards" });
+    });
+    const n = lbList[(lb + dir + lbList.length) % lbList.length];
     if (n) { const pre = new Image(), a = imgAttrs(n.src, "100vw"); if (a.srcset) { pre.sizes = a.sizes; pre.srcset = a.srcset; } pre.src = n.src; }
+  }
+  function stepLightbox(d, fling) {
+    if (lbList.length < 2) return;
+    goToFrame((lb + d + lbList.length) % lbList.length, d, fling);
   }
   function setupLightbox() {
     $("#lb-close").addEventListener("click", closeLightbox);
@@ -733,7 +803,7 @@
     });
     $("#lb-wrap").addEventListener("click", (e) => { if (e.target === $("#lb-wrap")) closeLightbox(); });
 
-    // Velocity tilt swipe: the photo follows the finger, leans with swipe speed, and flicks to the next frame.
+    // Velocity tilt swipe: the photo follows the finger, leans with swipe speed, and is flung into the next frame.
     const wrap = $("#lb-wrap"), lbImg = $("#lb-img");
     let sx = null, sy = 0, lastX = 0, lastT = 0, vx = 0, dragging = false;
     const settle = () => { lbImg.classList.remove("is-leaving"); lbImg.classList.add("is-settling"); lbImg.style.transform = ""; };
@@ -763,21 +833,11 @@
       dragging = false;
       const flick = Math.abs(vx) > 0.45 && Math.abs(dx) > 20;
       const dir = (Math.abs(dx) >= 60 || flick) ? (dx < 0 ? 1 : -1) : 0;
-      if (!dir) { settle(); return; }
-      if (reduceMotion.matches || lbList.length < 2) { settle(); if (lbList.length > 1) stepLightbox(dir); return; }
-      lbImg.classList.remove("is-settling");
-      lbImg.classList.add("is-leaving");
-      lbImg.style.transform = `translateX(${-dir * innerWidth}px) rotate(${-dir * 6}deg)`;
-      setTimeout(() => {
-        lbImg.classList.remove("is-leaving");
-        stepLightbox(dir);
-        lbImg.style.transform = `translateX(${dir * innerWidth * 0.35}px)`;
-        void lbImg.offsetWidth;
-        settle();
-      }, 190);
+      if (!dir || lbList.length < 2) { settle(); return; }
+      stepLightbox(dir, true); // the dragged photo becomes the ghost and keeps travelling from where the finger left it
     };
     wrap.addEventListener("touchend", endSwipe, { passive: true });
-    wrap.addEventListener("touchcancel", (e) => { if (sx != null) { sx = null; dragging = false; settle(); } }, { passive: true });
+    wrap.addEventListener("touchcancel", () => { if (sx != null) { sx = null; dragging = false; settle(); } }, { passive: true });
   }
 
   /* ---------- Keyboard ---------- */
@@ -803,11 +863,63 @@
     if (e.target.matches("input, textarea, select")) return;
   });
 
+  /* ---------- Apple-style staging: content settles in as it reaches the screen ---------- */
+  const REVEAL_SEL = [
+    ".hero-plate-left > *", ".hero-plate-right > *",
+    ".darkroom-head", ".highlight-card",
+    ".about-copy > h2", "#about-text > p", ".ledger", ".about-photo-frame",
+    ".booking-head > *", ".wizard-rail", ".wizard-card",
+    ".page-title", ".page-intro", ".back", ".cat-head-row", ".shoot-meta",
+    ".shoots-head", ".shoot", ".series-plate", ".sequence figure", ".cat-next",
+    ".filter-deck", ".tile",
+  ].join(", ");
+  const revealIO = (!reduceMotion.matches && "IntersectionObserver" in window) ? new IntersectionObserver((entries) => {
+    const ins = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+    const pos = new Map(ins.map((n) => [n, n.getBoundingClientRect()]));
+    ins.sort((a, b) => (pos.get(a).top - pos.get(b).top) || (pos.get(a).left - pos.get(b).left));
+    ins.forEach((n, i) => {
+      revealIO.unobserve(n);
+      // The hero's name and actions wait for the photo to start rising first.
+      const delay = (n.closest(".hero") ? 420 : 0) + Math.min(i, 8) * 90;
+      n.style.setProperty("--rd", `${delay}ms`);
+      n.classList.add("is-in");
+      let finished = false;
+      const done = () => { if (finished) return; finished = true; n.classList.remove("reveal", "is-in"); n.style.removeProperty("--rd"); };
+      n.addEventListener("transitionend", function te(e) { if (e.target === n && e.propertyName === "translate") { n.removeEventListener("transitionend", te); done(); } });
+      setTimeout(done, delay + 1400);
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 }) : null;
+  if (revealIO) document.documentElement.classList.add("reveal-on");
+  // Arm every stageable element inside root; they rise in, staggered, as they intersect.
+  function scanReveal(root) {
+    if (!revealIO || !root) return;
+    root.querySelectorAll(REVEAL_SEL).forEach((n) => {
+      if (n.classList.contains("reveal")) return;
+      n.classList.add("reveal");
+      revealIO.observe(n);
+    });
+  }
+
   /* ---------- Routing ---------- */
   const views = ["home", "portfolio", "category", "all"];
   const scrollTopInstant = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  let booted = false;
   function show(name) {
+    const entering = $(`#view-${name}`).hidden || !booted;
     views.forEach((v) => { $(`#view-${v}`).hidden = v !== name; });
+    if (entering) scanReveal($(`#view-${name}`)); // stage only when a page is entered, never on in-page jumps
+    booted = true;
+  }
+  // Moving between pages crossfades (View Transitions) while the new page stages itself in.
+  let routeKey = null;
+  const keyOf = (h) => (h.startsWith("cat-") || h.startsWith("shoot-")) ? h
+    : (h === "portfolio" || h === "shoots") ? "portfolio" : h === "all" ? "all" : "home";
+  function navigate() {
+    const k = keyOf(decodeURIComponent(location.hash.slice(1)));
+    const changed = routeKey !== null && k !== routeKey;
+    routeKey = k;
+    if (!changed || !canVT() || !$("#lightbox").hidden) { route(); return; }
+    document.startViewTransition(route);
   }
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -932,6 +1044,6 @@
   setupMenu();
   setupTheme();
   setupMagnetic();
-  window.addEventListener("hashchange", route);
-  route();
+  window.addEventListener("hashchange", navigate);
+  navigate();
 })();
