@@ -17,7 +17,7 @@
   --dark-accent: #D99346;
   --on-photo: #ffffff;
 
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-serif: "Newsreader", Georgia, serif;
   --font-body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
@@ -31,10 +31,10 @@
   --max-w: 1320px;
   --header-h: 56px;
 
-  /* Instrument Serif is a condensed display face: open its tracking slightly so headings breathe. */
-  --serif-track: 0.02em;
-  --serif-track-sm: 0.012em;
-  --serif-word: 0.05em;
+  /* Newsreader: normal-width editorial serif; optical sizing picks the display cut at heading sizes. */
+  --serif-track: -0.01em;
+  --serif-track-sm: -0.004em;
+  --serif-word: normal;
   --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 
