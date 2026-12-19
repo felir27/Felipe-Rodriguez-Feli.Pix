@@ -11,7 +11,7 @@ const SITE = {
   instagram: "https://www.instagram.com/feli.pix_/",
   formEndpoint: "",
   // Web3Forms access key (free, emailed by web3forms.com). Safe to be public. When set, the form sends directly.
-  formAccessKey: "",
+  formAccessKey: "d354b07f-99fb-4ee9-a53d-b2d361f31c26",
 
   about: [
     "I'm Felipe, a mechanical engineering student at Georgia Tech. I live in Miami and go to school in Atlanta.",
