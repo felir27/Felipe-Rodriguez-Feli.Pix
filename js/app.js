@@ -189,7 +189,8 @@
         el("dd", { class: isAward ? "is-award" : null, text: v }))
     ));
 
-    if (!SITE.formEndpoint) $("#f-submit").textContent = "Open as email draft";
+    if (SITE.formAccessKey && !SITE.formEndpoint) SITE.formEndpoint = "https://api.web3forms.com/submit";
+    $("#f-submit").textContent = SITE.formEndpoint ? "Send request" : "Open as email draft";
     $("#f-hint").hidden = !!SITE.formEndpoint;
     $("#contact-email").textContent = SITE.email;
     $("#contact-email").href = `mailto:${SITE.email}`;
@@ -369,6 +370,12 @@
         fd.set("request_type", wiz.type);
         fd.set("city", wiz.city);
         fd.set("flexibility", wiz.flex);
+        if (SITE.formAccessKey) {
+          fd.set("access_key", SITE.formAccessKey);
+          fd.set("subject", `Photo request: ${wiz.type} (${wiz.city})`);
+          fd.set("from_name", "felipix.pages.dev");
+          fd.set("timing", wiz.date ? `${wiz.date} (${wiz.flex})` : wiz.flex);
+        }
         const res = await fetch(SITE.formEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         form.reset();

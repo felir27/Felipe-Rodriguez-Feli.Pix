@@ -499,6 +499,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field input:focus, .field select:focus, .field textarea:focus {
   border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
 }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .form-hint { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
 .form-status { margin: 0; color: var(--muted); min-height: 1.4em; font-size: 0.9rem; }
 .form-status.ok { color: var(--accent); }

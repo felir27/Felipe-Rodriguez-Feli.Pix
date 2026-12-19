@@ -10,6 +10,8 @@ const SITE = {
   email: "feliperodriguezgomis@gmail.com",
   instagram: "https://www.instagram.com/feli.pix_/",
   formEndpoint: "",
+  // Web3Forms access key (free, emailed by web3forms.com). Safe to be public. When set, the form sends directly.
+  formAccessKey: "",
 
   about: [
     "I'm Felipe, a mechanical engineering student at Georgia Tech. I live in Miami and go to school in Atlanta.",
