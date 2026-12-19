@@ -189,8 +189,10 @@
         el("dd", { class: isAward ? "is-award" : null, text: v }))
     ));
 
-    if (!SITE.formEndpoint) $("#f-submit").textContent = "Email this request";
+    if (!SITE.formEndpoint) $("#f-submit").textContent = "Open as email draft";
+    $("#f-hint").hidden = !!SITE.formEndpoint;
     $("#contact-email").textContent = SITE.email;
+    $("#contact-email").href = `mailto:${SITE.email}`;
     if (SITE.instagram) { const ig = $("#contact-ig"); ig.href = SITE.instagram; ig.hidden = false; }
     $("#to-top").addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
     $("#footer-copy").textContent = `© ${new Date().getFullYear()} ${SITE.name}`;
@@ -217,6 +219,10 @@
       date: "",
       flex: "Flexible Window",
     };
+    // ?book=graduation (from the /graduation/ page) preselects that shoot type.
+    const preset = (new URLSearchParams(location.search).get("book") || "").toLowerCase();
+    const presetType = preset && disciplines.find((d) => d.label.toLowerCase().includes(preset));
+    if (presetType) wiz.type = presetType.label;
 
     const discWrap = $("#wiz-disciplines");
     discWrap.replaceChildren(...disciplines.map((d) =>

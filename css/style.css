@@ -410,7 +410,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 
 .contact-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; color: var(--muted); }
-.contact-direct .addr { color: var(--fg); user-select: all; word-break: break-word; }
+.contact-direct .addr {
+  color: var(--fg); word-break: break-word; text-decoration: underline;
+  text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px;
+  padding-block: 8px; transition: text-decoration-color var(--dur-1) var(--ease-out);
+}
+.contact-direct .addr:hover { text-decoration-color: var(--fg); }
 .copy-status { flex-basis: 100%; color: var(--accent); min-height: 1.2em; }
 .linkish {
   background: none; border: 0; padding: 8px 0; cursor: pointer; color: var(--accent);
@@ -494,6 +499,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field input:focus, .field select:focus, .field textarea:focus {
   border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
 }
+.form-hint { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
 .form-status { margin: 0; color: var(--muted); min-height: 1.4em; font-size: 0.9rem; }
 .form-status.ok { color: var(--accent); }
 .form-status.err { color: #b91c1c; }
@@ -880,3 +886,15 @@ html.reveal-on .hero-frame img[data-loaded="true"] { animation: hero-in 1.3s var
 .lightbox.lb-enter :is(.nav-l, .nav-r) { animation-delay: 0.22s; }
 .lightbox.lb-enter .lb-foot { animation-delay: 0.28s; }
 @keyframes lb-chrome-in { from { opacity: 0; translate: 0 10px; } }
+
+/* ---------- /graduation/ landing page (static, no app.js) ---------- */
+.nav-lite { display: flex; gap: 4px; }
+.nav-lite a {
+  text-decoration: none; font-size: 0.88rem; color: var(--muted);
+  padding: 8px 12px; border-radius: var(--r-pill);
+  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.nav-lite a:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.page-intro + .page-intro { margin-top: 12px; }
+.grad-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.grad-contact { display: inline-flex; flex-wrap: wrap; gap: 0 20px; }
