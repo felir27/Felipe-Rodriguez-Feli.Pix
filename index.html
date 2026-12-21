@@ -302,7 +302,9 @@
             </button>
             <div class="expand-drawer" id="color-drawer" aria-hidden="true" inert>
               <div class="expand-drawer-inner">
-                <div class="pigment-bar" id="flt-color" role="group" aria-label="Filter by pigment"></div>
+                <div class="expand-drawer-body">
+                  <div class="pigment-bar" id="flt-color" role="group" aria-label="Filter by pigment"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -314,7 +316,9 @@
             </button>
             <div class="expand-drawer" id="subject-drawer" aria-hidden="true" inert>
               <div class="expand-drawer-inner">
-                <div class="subject-row" id="flt-subject" role="group" aria-label="Filter by subject"></div>
+                <div class="expand-drawer-body">
+                  <div class="subject-row" id="flt-subject" role="group" aria-label="Filter by subject"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -333,20 +337,23 @@
             </button>
             <div class="funnel-drawer expand-drawer" id="funnel-drawer" aria-hidden="true" inert>
               <div class="funnel-drawer-inner expand-drawer-inner">
-                <div class="drawer-group" id="flt-sort-group" role="group" aria-label="Sort order">
-                  <span class="drawer-lbl mono">Sort</span>
-                  <button class="seg-btn" type="button" data-sort="new" aria-pressed="true">Newest</button>
-                  <button class="seg-btn" type="button" data-sort="old" aria-pressed="false">Oldest</button>
-                  <button class="seg-btn" type="button" data-sort="spectrum" aria-pressed="false">Spectrum</button>
-                </div>
-                <span class="drawer-divider" aria-hidden="true"></span>
-                <div class="drawer-group" id="flt-year-group" role="group" aria-label="Filter by year">
-                  <span class="drawer-lbl mono">Year</span>
+                <div class="expand-drawer-body funnel-drawer-body">
+                  <div class="drawer-group" id="flt-sort-group" role="group" aria-label="Sort order">
+                    <span class="drawer-lbl mono">Sort</span>
+                    <button class="seg-btn" type="button" data-sort="new" aria-pressed="true">Newest</button>
+                    <button class="seg-btn" type="button" data-sort="old" aria-pressed="false">Oldest</button>
+                    <button class="seg-btn" type="button" data-sort="spectrum" aria-pressed="false">Spectrum</button>
+                  </div>
+                  <span class="drawer-divider" aria-hidden="true"></span>
+                  <div class="drawer-group" id="flt-year-group" role="group" aria-label="Filter by year">
+                    <span class="drawer-lbl mono">Year</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+        <div class="filter-trays" id="filter-trays"></div>
       </div>
 
       <div class="grid" id="grid"></div>

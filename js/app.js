@@ -575,11 +575,36 @@
   let expandPanels = [];
   const capWord = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
 
+  const compactFiltersMQ = matchMedia("(max-width: 1260px)");
+
   function setExpandUnit(panel, open) {
     panel.unit.classList.toggle("is-open", open);
+    panel.drawer.classList.toggle("is-open", open);
     panel.btn.setAttribute("aria-expanded", String(open));
     panel.drawer.setAttribute("aria-hidden", String(!open));
     panel.drawer.inert = !open;
+  }
+
+  function syncTrayState() {
+    const trays = $("#filter-trays");
+    if (trays) trays.classList.toggle("has-open", expandPanels.some((p) => p.drawer.classList.contains("is-open")));
+  }
+
+  function syncDrawerMount() {
+    const trays = $("#filter-trays");
+    if (!trays) return;
+    const active = document.activeElement;
+    let restore = null;
+    expandPanels.forEach((p) => {
+      const target = compactFiltersMQ.matches ? trays : p.unit;
+      if (p.drawer.parentElement !== target) {
+        if (active && p.drawer.contains(active)) restore = active;
+        target.append(p.drawer);
+      }
+    });
+    if (restore && typeof restore.focus === "function") restore.focus({ preventScroll: true });
+    syncTrayState();
+    requestAnimationFrame(() => filterGlides.forEach((g) => g(true)));
   }
 
   function closeAllFilterUnits(returnFocus = false) {
@@ -590,37 +615,18 @@
         setExpandUnit(p, false);
       }
     });
+    syncTrayState();
     if (focusedBtn) focusedBtn.focus();
   }
 
   function toggleFilterUnit(target) {
     const willOpen = !target.unit.classList.contains("is-open");
-    const mobileFlip = window.innerWidth <= 1260 && !reduceMotion.matches;
-    const units = expandPanels.map((p) => p.unit);
-    const first = mobileFlip ? new Map(units.map((u) => [u, u.getBoundingClientRect()])) : null;
-
     expandPanels.forEach((p) => {
       setExpandUnit(p, p === target ? willOpen : false);
     });
-
-    if (mobileFlip && first) {
-      units.forEach((u) => {
-        const prev = first.get(u);
-        const next = u.getBoundingClientRect();
-        const dx = prev.left - next.left;
-        const dy = prev.top - next.top;
-        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-          u.animate(
-            { transform: [`translate(${dx}px, ${dy}px)`, "translate(0, 0)"] },
-            { duration: 360, easing: EASE_OUT }
-          );
-        }
-      });
-    }
-
+    syncTrayState();
     if (willOpen) {
       requestAnimationFrame(() => filterGlides.forEach((g) => g(true)));
-      setTimeout(() => filterGlides.forEach((g) => g(true)), 420);
     }
   }
 
@@ -673,15 +679,39 @@
       { unit: $("#subject-unit"), btn: $("#subject-toggle"), drawer: $("#subject-drawer") },
       { unit: $("#funnel-unit"), btn: $("#funnel-toggle"), drawer: $("#funnel-drawer") },
     ];
-    expandPanels.forEach((panel) => {
+    expandPanels.forEach((panel, idx) => {
       panel.drawer.inert = true;
       panel.btn.addEventListener("click", () => toggleFilterUnit(panel));
+      panel.btn.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab" || e.shiftKey || !compactFiltersMQ.matches || !panel.drawer.classList.contains("is-open")) return;
+        const first = panel.drawer.querySelector("button:not([disabled]):not([hidden])");
+        if (first) { e.preventDefault(); first.focus(); }
+      });
+      panel.drawer.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab" || !compactFiltersMQ.matches) return;
+        const items = [...panel.drawer.querySelectorAll("button:not([disabled]):not([hidden])")];
+        if (!items.length) return;
+        if (e.shiftKey && document.activeElement === items[0]) {
+          e.preventDefault(); panel.btn.focus();
+        } else if (!e.shiftKey && document.activeElement === items[items.length - 1]) {
+          const next = expandPanels[idx + 1]?.btn;
+          if (next) {
+            e.preventDefault();
+            const clearBtn = $("#clear-filters");
+            if (idx === 1 && clearBtn && !clearBtn.hidden) clearBtn.focus();
+            else next.focus();
+          }
+        }
+      });
       panel.drawer.addEventListener("transitionend", (e) => {
-        if (e.target === panel.drawer && panel.unit.classList.contains("is-open")) {
+        if (e.target === panel.drawer && (e.propertyName === "grid-template-rows" || e.propertyName === "grid-template-columns") && panel.drawer.classList.contains("is-open")) {
           filterGlides.forEach((g) => g(true));
         }
       });
     });
+    syncDrawerMount();
+    if (compactFiltersMQ.addEventListener) compactFiltersMQ.addEventListener("change", syncDrawerMount);
+    else compactFiltersMQ.addListener(syncDrawerMount);
 
     document.addEventListener("click", (e) => {
       if ($("#view-all").hidden || !$("#lightbox").hidden) return;

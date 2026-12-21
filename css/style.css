@@ -746,6 +746,8 @@ figcaption .award .ico-inline { width: 13px; height: 13px; margin-top: 2px; }
 }
 .expand-unit.is-open .ico-chev { rotate: 180deg; color: var(--accent); }
 
+.filter-trays { display: none; }
+.expand-unit .expand-drawer { border-radius: 0 var(--r-pill) var(--r-pill) 0; }
 .expand-drawer, .funnel-drawer {
   display: grid;
   grid-template-columns: 0fr;
@@ -753,21 +755,24 @@ figcaption .award .ico-inline { width: 13px; height: 13px; margin-top: 2px; }
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
-  transition: grid-template-columns 380ms var(--ease-out), opacity 220ms var(--ease-out), visibility 0s linear 380ms;
+  transition: grid-template-columns 300ms var(--ease-out), opacity 240ms var(--ease-out), visibility 0s linear 300ms;
 }
 .expand-drawer-inner, .funnel-drawer-inner {
-  display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;
-  padding: 0; white-space: nowrap;
+  min-width: 0; min-height: 0; overflow: hidden; padding: 0;
 }
-.expand-unit.is-open .expand-drawer {
+.expand-drawer-body {
+  display: flex; align-items: center; gap: 6px; padding: 3px 8px;
+  width: max-content; white-space: nowrap;
+  box-shadow: inset 1px 0 0 var(--line);
+}
+.funnel-drawer-body { box-shadow: inset -1px 0 0 var(--line); }
+.expand-drawer.is-open, .funnel-drawer.is-open {
   grid-template-columns: 1fr;
   opacity: 1;
-  border-left: 1px solid var(--line);
   pointer-events: auto;
   visibility: visible;
-  transition: grid-template-columns 420ms var(--ease-out), opacity 260ms var(--ease-out) 60ms, visibility 0s;
+  transition: grid-template-columns 360ms var(--ease-out), opacity 220ms var(--ease-out) 50ms, visibility 0s;
 }
-.expand-unit.is-open .expand-drawer-inner { padding: 3px 8px; }
 
 .pigment-bar { position: relative; isolation: isolate; display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-width: 0; }
 .pigment-chip {
@@ -800,7 +805,6 @@ figcaption .award .ico-inline { width: 13px; height: 13px; margin-top: 2px; }
 /* Expanding funnel control (button first in DOM for natural Tab flow; row-reverse expands left on desktop) */
 .funnel-unit { flex-direction: row-reverse; }
 .funnel-unit .funnel-drawer { border-radius: var(--r-pill) 0 0 var(--r-pill); }
-.funnel-unit.is-open .funnel-drawer { border-left: 0; border-right: 1px solid var(--line); }
 .drawer-group { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 3px; }
 .drawer-group > .glide { background: var(--accent); }
 .drawer-lbl { font-size: var(--step--1); font-weight: 500; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-right: 2px; }
@@ -820,7 +824,7 @@ figcaption .award .ico-inline { width: 13px; height: 13px; margin-top: 2px; }
   background: transparent; border: 0; color: var(--fg); cursor: pointer; flex: none; white-space: nowrap;
 }
 .funnel-btn:focus-visible { outline-offset: 2px; }
-.funnel-unit .seg-btn:focus-visible { outline-offset: -2px; }
+.funnel-drawer .seg-btn:focus-visible { outline-offset: -2px; }
 .funnel-unit.is-open .funnel-btn { color: var(--accent); border-radius: 0 var(--r-pill) var(--r-pill) 0; }
 .funnel-active-badge {
   display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
@@ -836,40 +840,61 @@ figcaption .award .ico-inline { width: 13px; height: 13px; margin-top: 2px; }
 .frame-count:empty { display: none; }
 .clear-btn { min-height: 32px; padding: 0; }
 
-/* Smooth vertical expansion when horizontal room is tight (tablets & phones) */
+/* Stationary pill bar + smooth vertical tray expansion on tablets & phones */
 @media (max-width: 1260px) {
   .filter-bar { flex-wrap: wrap; }
-  .expand-unit { position: relative; }
-  .expand-unit:not(.is-open) { width: auto; flex: 0 0 auto; }
-  .expand-unit.is-open {
-    flex: 1 0 100%; display: flex; flex-direction: column; align-items: stretch; border-radius: var(--r-card);
-  }
   .funnel-unit { flex-direction: row; }
-  .funnel-unit.is-open { flex-direction: column; }
-  .expand-drawer, .funnel-drawer {
-    grid-template-columns: 0fr; grid-template-rows: 0fr;
-    transition: grid-template-rows 360ms var(--ease-out), grid-template-columns 0s linear 360ms, opacity 220ms var(--ease-out), visibility 0s linear 360ms;
+  .funnel-unit.is-open .funnel-btn { border-radius: var(--r-pill); }
+  .filter-trays {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    position: relative; overflow: hidden;
   }
-  .expand-unit.is-open .expand-drawer, .funnel-unit.is-open .funnel-drawer {
-    grid-template-columns: 1fr; grid-template-rows: 1fr; border-left: 0; border-right: 0; border-top: 1px solid var(--line);
-    border-radius: 0 0 var(--r-card) var(--r-card);
-    transition: grid-template-rows 380ms var(--ease-out), grid-template-columns 0s, opacity 240ms var(--ease-out) 50ms, visibility 0s;
+  .filter-trays::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1px;
+    background: var(--line); pointer-events: none; opacity: 0;
+    transition: opacity 160ms var(--ease-out);
   }
-  .expand-drawer-inner, .funnel-drawer-inner {
-    min-width: 0; min-height: 0; flex-wrap: wrap; white-space: normal;
+  .filter-trays.has-open::before {
+    opacity: 1;
+    transition: opacity 220ms var(--ease-out) 40ms;
   }
-  .expand-unit.is-open .expand-drawer-inner, .funnel-unit.is-open .funnel-drawer-inner {
-    padding: 10px; gap: 6px;
+  .filter-trays .expand-drawer, .filter-trays .funnel-drawer {
+    grid-area: 1 / 1; align-self: start;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    border-radius: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    transition: grid-template-rows 240ms var(--ease-out), opacity 100ms var(--ease-out), visibility 0s linear 240ms;
   }
-  .pigment-bar, .subject-row { flex-wrap: wrap; gap: 6px; }
-  .expand-unit.is-open .expand-trigger, .funnel-unit.is-open .funnel-btn {
-    width: 100%; min-height: 40px; border-radius: var(--r-card) var(--r-card) 0 0;
+  .filter-trays .expand-drawer.is-open, .filter-trays .funnel-drawer.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transition: grid-template-rows 300ms var(--ease-out), opacity 200ms var(--ease-out) 70ms, visibility 0s;
   }
-  .expand-unit.is-open .expand-trigger .ico-chev { margin-left: auto; }
-  .funnel-unit.is-open .funnel-btn { justify-content: center; height: 40px; }
-  .pigment-chip, .subj-chip { min-height: 36px; height: auto; padding: 6px 11px; }
-  .drawer-group { flex-wrap: wrap; gap: 4px; }
-  .drawer-divider { display: none; }
+  .filter-trays .expand-drawer-body, .filter-trays .funnel-drawer-body {
+    width: 100%; white-space: normal; flex-wrap: wrap; gap: 8px 16px;
+    padding: 18px 0 2px; box-shadow: none;
+    translate: 0 -4px;
+    transition: translate 260ms var(--ease-out);
+  }
+  .filter-trays .expand-drawer.is-open .expand-drawer-body,
+  .filter-trays .funnel-drawer.is-open .funnel-drawer-body {
+    translate: 0 0;
+  }
+  .filter-trays .pigment-bar, .filter-trays .subject-row { flex-wrap: wrap; gap: 6px; }
+  .filter-trays .pigment-bar > .glide,
+  .filter-trays .pigment-bar:not(.has-glide) .pigment-chip[aria-pressed="true"] {
+    background: var(--bg);
+  }
+  .filter-trays .pigment-chip, .filter-trays .subj-chip { min-height: 36px; height: auto; padding: 6px 11px; }
+  .filter-trays .drawer-group { flex-wrap: wrap; gap: 4px; }
+  .filter-trays .seg-btn { min-height: 32px; padding: 5px 9px; }
+  .filter-trays .drawer-divider { display: none; }
 }
 @media (max-width: 640px) {
   .filter-deck { padding: 10px 12px; }
@@ -1042,6 +1067,7 @@ html.vt-theme::view-transition-new(root) { animation: theme-reveal 0.6s var(--ea
   :is(.tile-frame, .series-plate-frame, .shoot .frame, .highlight-open, .sequence .open, .hero-open, .about-open):has(> img[data-loaded="false"])::before { animation: none; opacity: 0; }
   .nav { scale: 1 !important; }
   [data-magnetic] { translate: none !important; }
+  .expand-drawer, .funnel-drawer, .filter-trays::before, .filter-trays .expand-drawer-body { transition-delay: 0s !important; }
 }
 
 /* ---------- Apple-style staging: content settles in as it enters the screen ---------- */
