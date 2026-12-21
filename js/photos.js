@@ -14,26 +14,24 @@ const SITE = {
   formAccessKey: "d354b07f-99fb-4ee9-a53d-b2d361f31c26",
 
   about: [
-    "I'm Felipe, a mechanical engineering student at Georgia Tech. I live in Miami and go to school in Atlanta.",
-    "Outside of class I'm on HyTech Racing, Georgia Tech's Formula SAE Electric team, and I travel with a camera whenever I can.",
-    "I take on client work in both cities, including headshots, event photography, graduation shoots and more. If you're based in Miami or Atlanta, send me a request below and we can set something up.",
+    "Mechanical engineering student at Georgia Tech, split between Miami and Atlanta.",
+    "Photographer for HyTech Racing, Georgia Tech's Formula SAE Electric team, traveling with a camera whenever I can.",
+    "Available for headshots, events, graduation, team, and automotive shoots in both cities.",
   ],
   aboutShoots: ["Headshots", "Events", "Team photos", "Graduation", "Automotive"],
 
-  shootsIntro: "Shoots I've done for clients and teams: portraits, team photos and live events, photographed to a brief rather than for fun.",
-
-  requestTypes: ["Headshots", "Event photography", "Graduation shoot", "Team / club photos", "Automotive shoot", "Something else"],
+  requestTypes: ["Headshots", "Graduation", "Events", "Team / club", "Automotive", "Other"],
   disciplines: [
-    { label: "Headshots", desc: "Individual, LinkedIn, or organization portraits" },
-    { label: "Graduation shoot", desc: "Cap-and-gown solo or group sessions around campus" },
-    { label: "Event photography", desc: "Live shows, stage sets, and private receptions" },
-    { label: "Team / club photos", desc: "Lead rosters, pit lane, and group portraits" },
-    { label: "Automotive shoot", desc: "Static framing, trackside motion, and detail studies" },
-    { label: "Something else", desc: "Editorial, travel, or custom location brief" },
+    { label: "Headshots" },
+    { label: "Graduation" },
+    { label: "Events" },
+    { label: "Team / club" },
+    { label: "Automotive" },
+    { label: "Other" },
   ],
   cities: [
-    { name: "Atlanta, GA", sub: "Georgia Tech campus & metro Atlanta" },
-    { name: "Miami, FL", sub: "Coral Gables, Brickell & South Florida" },
+    { name: "Atlanta, GA" },
+    { name: "Miami, FL" },
   ],
 };
 
@@ -45,31 +43,24 @@ const COLORS = {
 const COLOR_ORDER = ["red", "orange", "yellow", "green", "blue", "purple", "neutral"];
 
 const CATEGORIES = [
-  { slug: "frame", name: "Through the Frame", cover: "images/cave-cinque.jpg",
-    blurb: "Caves, arches, walls and pilings: looking through one thing to find another." },
-  { slug: "street", name: "Street", cover: "images/basel-kid.jpg",
-    blurb: "Small moments in public: timing, shadow and the odd coincidence." },
-  { slug: "motion", name: "Motion", cover: "images/helmet-glove.jpg",
-    blurb: "Motorsport with HyTech Racing, cars, and anything else that moves fast." },
-  { slug: "place", name: "Light & Place", cover: "images/lake-thun.jpg",
-    blurb: "Landscapes and buildings, mostly at the edges of the day." },
-  { slug: "detail", name: "Wildlife & Detail", cover: "images/mockingbird.jpg",
-    blurb: "Close looks: animals, textures and objects on dark backgrounds." },
+  { slug: "frame", name: "Through the Frame", cover: "images/cave-cinque.jpg" },
+  { slug: "street", name: "Street", cover: "images/basel-kid.jpg" },
+  { slug: "motion", name: "Motion", cover: "images/helmet-glove.jpg" },
+  { slug: "place", name: "Light & Place", cover: "images/lake-thun.jpg" },
+  { slug: "detail", name: "Wildlife & Detail", cover: "images/mockingbird.jpg" },
 ];
 
 const SHOOTS = [
   { slug: "hytech-team", name: "HyTech Racing", client: "HyTech Racing", type: "Team & motorsport",
     date: "2026-10-14", location: "Georgia Tech & Kennesaw, GA", cover: "images/hytech-mech.jpg",
-    blurb: "Sub-team portraits with the HT11 car for the team's ‘Meet the Leads’ series, plus drivers and the car at testing in Kennesaw and on campus." },
+    blurb: "‘Meet the Leads’ series and HT11 track testing." },
   { slug: "live-show", name: "Live Show", client: "Monkey Business", type: "Event",
-    date: "2026-08-15", location: "Miami, FL", cover: "images/drummer.jpg",
-    blurb: "Stage coverage of a Monkey Business set, shot under colored stage light." },
+    date: "2026-08-15", location: "Miami, FL", cover: "images/drummer.jpg" },
   { slug: "grad-2025", name: "Graduation Portraits", client: "Private clients", type: "Portraits",
-    date: "2026-11-23", location: "Georgia Tech campus", cover: "images/grad-kendrean.jpg",
-    blurb: "Cap-and-gown sessions around campus." },
+    date: "2026-11-23", location: "Georgia Tech campus", cover: "images/grad-kendrean.jpg" },
 ];
 
-/* `settings` holds the location for now (it shows on hover); replace with camera settings later. */
+/* `settings` holds the location for now (shown inside the lightbox); replace with camera settings later. */
 const PHOTOS = [
   {"src": "images/cave-cinque.jpg", "title": "Two in the sea cave", "category": "frame", "subject": "landscape", "color": "neutral", "date": "2026-08-13", "layout": "full", "settings": "Cinque Terre, Italy"},
   {"src": "images/cave-lauterbrunnen.jpg", "title": "Behind the falls", "category": "frame", "subject": "landscape", "color": "green", "date": "2026-06-25", "layout": "full", "settings": "Lauterbrunnen, Switzerland"},

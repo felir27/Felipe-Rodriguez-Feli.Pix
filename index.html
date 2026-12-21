@@ -44,7 +44,6 @@
     <a class="brand" href="#home">
       <span class="full" data-site="name"></span>
       <span class="short" data-site="initials"></span>
-      <span class="brand-loc mono" aria-hidden="true">MIA &middot; ATL</span>
     </a>
     <div class="header-right">
       <nav class="nav" id="nav" aria-label="Main">
@@ -69,17 +68,18 @@
   <section class="view" id="view-home" aria-label="Home">
     <div class="hero">
       <div class="hero-frame">
-        <img id="hero-img" alt="">
-        <p class="hero-caption mono" id="hero-caption"></p>
+        <button class="photo-open hero-open" id="hero-open" type="button" aria-label="Open hero photo full screen">
+          <img id="hero-img" alt="">
+        </button>
         <div class="hero-plate">
           <h1 data-site="name"></h1>
           <div class="hero-plate-right">
             <div class="hero-actions">
               <a class="btn-primary" href="#portfolio" data-magnetic>
-                <span>View portfolio</span>
+                <span>Portfolio</span>
                 <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></svg>
               </a>
-              <a class="btn-ghost" href="#contact" data-magnetic>Book a shoot</a>
+              <a class="btn-ghost" href="#contact" data-magnetic>Book</a>
             </div>
           </div>
         </div>
@@ -88,16 +88,13 @@
 
     <section class="darkroom-band" id="highlights" aria-label="Selected highlights">
       <div class="wrap">
-        <div class="darkroom-head">
-          <div>
-            <h2>Night, stage &amp; trackside frames.</h2>
-          </div>
+        <div class="photo-row highlights-row" id="highlights-row"></div>
+        <div class="darkroom-foot">
           <a class="darkroom-link mono" href="#all" id="highlights-all-link" data-magnetic>
             <span>All photos</span>
             <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></svg>
           </a>
         </div>
-        <div class="photo-row highlights-row" id="highlights-row"></div>
       </div>
     </section>
 
@@ -109,8 +106,9 @@
           <dl class="ledger" id="about-facts"></dl>
         </div>
         <figure class="about-photo-frame">
-          <img id="about-img" alt="" loading="lazy">
-          <figcaption class="mono about-photo-cap" id="about-cap"></figcaption>
+          <button class="photo-open about-open" id="about-open" type="button" aria-label="Open photo full screen">
+            <img id="about-img" alt="" loading="lazy">
+          </button>
         </figure>
       </div>
     </section>
@@ -118,8 +116,8 @@
     <section class="section" id="contact">
       <div class="wrap">
         <div class="booking-head">
-          <h2>Work together in Miami or Atlanta.</h2>
-          <p class="page-intro">Tell me what you have in mind and I'll reply within 48 hours.</p>
+          <h2>Book a shoot</h2>
+          <p class="page-intro">Replies within 48 hours.</p>
         </div>
 
         <div class="wizard-grid">
@@ -127,24 +125,24 @@
             <nav class="step-track" aria-label="Booking steps">
               <button class="step-item active" id="wiz-step-btn-1" type="button" data-step="1" aria-current="step">
                 <span class="step-num" id="wiz-num-1">01</span>
-                <span><strong>Shoot type</strong><span id="wiz-sub-1">Choose a discipline</span></span>
+                <span><strong>Shoot</strong><span id="wiz-sub-1">Headshots</span></span>
               </button>
               <button class="step-item" id="wiz-step-btn-2" type="button" data-step="2">
                 <span class="step-num" id="wiz-num-2">02</span>
-                <span><strong>Date &amp; city</strong><span id="wiz-sub-2">Where and when</span></span>
+                <span><strong>Date &amp; city</strong><span id="wiz-sub-2">Atlanta, GA &middot; Flexible</span></span>
               </button>
               <button class="step-item" id="wiz-step-btn-3" type="button" data-step="3">
                 <span class="step-num" id="wiz-num-3">03</span>
-                <span><strong>Details &amp; send</strong><span id="wiz-sub-3">Your info &amp; brief</span></span>
+                <span><strong>Details</strong></span>
               </button>
             </nav>
 
             <div class="contact-direct mono">
-              <span>Or email</span>
+              <span>Email</span>
               <a class="addr" id="contact-email"></a>
               <button class="linkish" type="button" id="copy-email">Copy</button>
-              <a id="contact-ig" class="linkish" target="_blank" rel="noopener" hidden>
-                <span>Instagram @feli.pix_</span>
+              <a id="contact-ig" class="linkish" aria-label="Instagram @feli.pix_" target="_blank" rel="noopener" hidden>
+                <span>@feli.pix_</span>
                 <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M8 6h6v6"/></svg>
               </a>
               <span class="copy-status mono" id="copy-status" role="status" aria-live="polite"></span>
@@ -155,7 +153,7 @@
             <div class="wiz-panel" id="wiz-panel-1">
               <div class="wizard-card-head">
                 <div>
-                  <h3>What are we photographing?</h3>
+                  <h3>Shoot type</h3>
                 </div>
               </div>
               <div class="disc-grid" id="wiz-disciplines"></div>
@@ -170,29 +168,29 @@
             <div class="wiz-panel" id="wiz-panel-2" hidden>
               <div class="wizard-card-head">
                 <div>
-                  <h3>When &amp; Where</h3>
+                  <h3>Date &amp; city</h3>
                 </div>
                 <button class="chosen-pill" type="button" id="wiz-change-type">
-                  <span>Shoot: <strong id="pill-type-val"></strong></span>
+                  <span id="pill-type-val"></span>
                   <span class="pill-action">Change</span>
                 </button>
               </div>
 
               <div>
-                <p class="field-label mono">Select city</p>
+                <p class="field-label mono">City</p>
                 <div class="city-cards" id="wiz-cities"></div>
               </div>
 
               <div class="date-row">
                 <div class="field">
-                  <label for="f-date">Preferred date (optional)</label>
+                  <label for="f-date">Date (optional)</label>
                   <input id="f-date" name="preferred_date" type="date">
                 </div>
                 <div>
-                  <span class="field-label mono">Schedule flexibility</span>
+                  <span class="field-label mono">Flexibility</span>
                   <div class="flex-toggle" id="wiz-flex" role="group" aria-label="Schedule flexibility">
-                    <button type="button" data-flex="Exact Date" aria-pressed="false">Exact Date</button>
-                    <button class="active" type="button" data-flex="Flexible Window" aria-pressed="true">Flexible Window</button>
+                    <button type="button" data-flex="Exact" aria-pressed="false">Exact</button>
+                    <button class="active" type="button" data-flex="Flexible" aria-pressed="true">Flexible</button>
                   </div>
                 </div>
               </div>
@@ -212,25 +210,23 @@
             <div class="wiz-panel" id="wiz-panel-3" hidden>
               <div class="wizard-card-head">
                 <div>
-                  <h3>Details &amp; Send</h3>
+                  <h3>Details</h3>
                 </div>
                 <div class="chosen-pill-static mono" id="pill-summary-3"></div>
               </div>
 
-              <p class="req-note mono" id="f-req-note">Fields marked <span class="req-mark" aria-hidden="true">*</span> are required.</p>
-
               <div class="step3-fields">
                 <div class="field">
-                  <label for="f-name">Name <span class="req-mark" aria-hidden="true">*</span></label>
+                  <label for="f-name">Name</label>
                   <input id="f-name" name="name" autocomplete="name" required>
                 </div>
                 <div class="field">
-                  <label for="f-email">Email <span class="req-mark" aria-hidden="true">*</span></label>
+                  <label for="f-email">Email</label>
                   <input id="f-email" name="email" type="email" autocomplete="email" required>
                 </div>
                 <div class="field wide">
-                  <label for="f-msg">Details <span class="req-mark" aria-hidden="true">*</span></label>
-                  <textarea id="f-msg" name="message" required placeholder="Location, what you'd like photographed, how you'll use the photos…"></textarea>
+                  <label for="f-msg">Details</label>
+                  <textarea id="f-msg" name="message" required placeholder="Brief, location, or usage…"></textarea>
                 </div>
               </div>
 
@@ -255,14 +251,13 @@
   <!-- PORTFOLIO: category covers -->
   <section class="view page-top" id="view-portfolio" aria-label="Portfolio" hidden>
     <div class="wrap">
-      <h1 class="page-title">Selected work</h1>
+      <h1 class="page-title">Portfolio</h1>
 
       <section class="shoots" id="shoots" aria-labelledby="shoots-title">
         <div class="shoots-head">
           <div>
             <h2 class="sub-title" id="shoots-title">Past shoots</h2>
           </div>
-          <p class="page-intro" id="shoots-intro"></p>
         </div>
         <div class="shoot-grid" id="shoot-grid"></div>
       </section>
@@ -308,15 +303,49 @@
       <h1 class="page-title">All photos</h1>
 
       <div class="filter-deck" role="region" aria-label="Archive filters">
-        <div class="filter-top-row">
-          <div class="pigment-bar" id="flt-color" role="group" aria-label="Filter by pigment"></div>
+        <div class="filter-bar" id="filter-bar">
+          <div class="expand-unit" id="color-unit">
+            <button class="expand-trigger" id="color-toggle" type="button" aria-expanded="false" aria-controls="color-drawer">
+              <span class="swatch-box swatch-all" id="color-toggle-swatch" aria-hidden="true"></span>
+              <span class="expand-val" id="color-toggle-label">All colors</span>
+              <svg class="ico-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5"/></svg>
+            </button>
+            <div class="expand-drawer" id="color-drawer" aria-hidden="true" inert>
+              <div class="expand-drawer-inner">
+                <div class="pigment-bar" id="flt-color" role="group" aria-label="Filter by pigment"></div>
+              </div>
+            </div>
+          </div>
 
-          <div class="funnel-unit" id="funnel-unit">
-            <div class="funnel-drawer" id="funnel-drawer" aria-hidden="true" inert>
-              <div class="funnel-drawer-inner">
+          <div class="expand-unit" id="subject-unit">
+            <button class="expand-trigger" id="subject-toggle" type="button" aria-expanded="false" aria-controls="subject-drawer">
+              <span class="expand-val" id="subject-toggle-label">All subjects</span>
+              <svg class="ico-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5"/></svg>
+            </button>
+            <div class="expand-drawer" id="subject-drawer" aria-hidden="true" inert>
+              <div class="expand-drawer-inner">
+                <div class="subject-row" id="flt-subject" role="group" aria-label="Filter by subject"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-meta">
+            <span class="mono frame-count" id="result-count" role="status" aria-live="polite"></span>
+            <button class="linkish clear-btn" type="button" id="clear-filters" hidden>Clear</button>
+          </div>
+
+          <div class="funnel-unit expand-unit" id="funnel-unit">
+            <button class="funnel-btn" id="funnel-toggle" type="button" aria-expanded="false" aria-controls="funnel-drawer" aria-label="Sort and filter options" title="Sort &amp; filter by year">
+              <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="3 5 21 5 14 13.5 14 19.5 10 21 10 13.5 3 5"></polygon>
+              </svg>
+              <span class="funnel-active-badge mono" id="funnel-active-badge" hidden aria-hidden="true"></span>
+            </button>
+            <div class="funnel-drawer expand-drawer" id="funnel-drawer" aria-hidden="true" inert>
+              <div class="funnel-drawer-inner expand-drawer-inner">
                 <div class="drawer-group" id="flt-sort-group" role="group" aria-label="Sort order">
                   <span class="drawer-lbl mono">Sort</span>
-                  <button class="seg-btn active" type="button" data-sort="new" aria-pressed="true">Newest</button>
+                  <button class="seg-btn" type="button" data-sort="new" aria-pressed="true">Newest</button>
                   <button class="seg-btn" type="button" data-sort="old" aria-pressed="false">Oldest</button>
                   <button class="seg-btn" type="button" data-sort="spectrum" aria-pressed="false">Spectrum</button>
                 </div>
@@ -326,28 +355,14 @@
                 </div>
               </div>
             </div>
-            <button class="funnel-btn" id="funnel-toggle" type="button" aria-expanded="false" aria-controls="funnel-drawer" aria-label="Sort and filter options" title="Sort &amp; filter by year">
-              <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <polygon points="3 5 21 5 14 13.5 14 19.5 10 21 10 13.5 3 5"></polygon>
-              </svg>
-              <span class="funnel-active-badge mono" id="funnel-active-badge" hidden aria-hidden="true"></span>
-            </button>
-          </div>
-        </div>
-
-        <div class="filter-bottom-row">
-          <div class="subject-row" id="flt-subject" role="group" aria-label="Filter by subject"></div>
-          <div class="results-meta">
-            <span class="mono frame-count" id="result-count" role="status" aria-live="polite"></span>
-            <button class="linkish clear-btn" type="button" id="clear-filters" hidden>Clear filters</button>
           </div>
         </div>
       </div>
 
       <div class="grid" id="grid"></div>
       <div class="empty" id="grid-empty" role="status" aria-live="polite" hidden>
-        <p>No photos match these filters.</p>
-        <button class="linkish" type="button" id="empty-clear">Reset filters</button>
+        <p>No matching photos.</p>
+        <button class="linkish" type="button" id="empty-clear">Reset</button>
       </div>
     </div>
   </section>
@@ -355,7 +370,7 @@
 
 <footer class="wrap site-footer mono">
   <span id="footer-copy"></span>
-  <a class="linkish" href="/graduation/">Georgia Tech graduation photos</a>
+  <a class="linkish" href="/graduation/">Graduation</a>
   <button class="linkish" type="button" id="to-top">Back to top</button>
 </footer>
 
@@ -363,10 +378,6 @@
   <div class="lb-top">
     <span class="mono lb-count" id="lb-count"></span>
     <div class="lb-top-btns">
-      <button class="lb-pill-btn" id="lb-info" type="button" aria-pressed="true">
-        <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.2h.01"/></svg>
-        <span>Info</span>
-      </button>
       <button class="icon-btn" id="lb-close" type="button" aria-label="Close">
         <svg class="ico-svg" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
       </button>
