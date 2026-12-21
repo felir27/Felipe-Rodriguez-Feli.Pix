@@ -1010,7 +1010,7 @@
   /* ---------- Apple-style staging: content settles in as it reaches the screen ---------- */
   const REVEAL_SEL = [
     ".hero-plate > h1", ".hero-plate-right > *",
-    ".highlight-card", ".darkroom-foot",
+    ".darkroom-title", ".highlight-card", ".darkroom-foot",
     ".about-copy > h2", "#about-text > p", ".ledger", ".about-photo-frame",
     ".booking-head > *", ".wizard-rail", ".wizard-card",
     ".page-title", ".page-intro", ".back", ".shoot-meta",

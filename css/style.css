@@ -365,12 +365,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Recessed Darkroom Highlights Band ---------- */
 .darkroom-band {
   background: var(--dark-band); color: var(--dark-fg);
-  padding-block: clamp(52px, 6.5vw, 76px) clamp(40px, 5vw, 60px);
+  padding-block: clamp(56px, 7vw, 88px) clamp(48px, 6vw, 72px);
   border-top: 1px solid var(--dark-line);
   border-bottom: 1px solid var(--dark-line);
 }
+.darkroom-title {
+  font-family: var(--font-serif); font-weight: 400; font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  line-height: 1.12; letter-spacing: var(--serif-track); word-spacing: var(--serif-word);
+  margin: 0 0 clamp(28px, 4vw, 44px); color: var(--dark-fg);
+}
 .darkroom-foot {
-  display: flex; justify-content: flex-end; margin-top: clamp(20px, 2.8vw, 32px);
+  display: flex; justify-content: flex-end; margin-top: clamp(24px, 3vw, 36px);
 }
 .darkroom-link {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px;
@@ -381,25 +386,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .darkroom-link:hover { color: var(--dark-accent); }
 .darkroom-link .ico-inline, .btn-primary .ico-inline, .archive-entry-arrow { transition: translate var(--dur-2) var(--ease-out); }
 .darkroom-link:hover .ico-inline, .btn-primary:hover .ico-inline, .archive-entry-card:hover .archive-entry-arrow { translate: 3px 0; }
-.highlights-row { gap: clamp(14px, 1.8vw, 22px); }
+.photo-row.highlights-row { gap: clamp(24px, 2.8vw, 36px); }
 .highlight-card { margin: 0; min-width: 0; }
 .highlight-open {
-  display: block; width: 100%; padding: 0; border: 0; background: var(--dark-well);
+  display: block; width: 100%; padding: 0; border: 0; box-shadow: 0 0 0 1px rgb(236 233 226 / 0.11); background: var(--dark-well);
   cursor: zoom-in; overflow: hidden;
 }
 .highlight-open img { width: 100%; height: auto; transition: transform 0.7s var(--ease-zoom), opacity 0.5s var(--ease-out); }
 .highlight-open:hover img, .highlight-open:focus-visible img { transform: scale(1.02); }
 @media (max-width: 760px) {
-  .darkroom-band { padding-block: 56px 44px; }
-  .highlights-row { gap: 44px; align-items: center; }
-  .highlight-card { width: auto; max-width: 100%; margin-inline: auto; }
-  .highlight-open { width: fit-content; max-width: 100%; margin-inline: auto; }
-  .highlight-open img {
+  .darkroom-band { padding-block: 60px 48px; }
+  .darkroom-title { margin-bottom: 36px; }
+  .photo-row.highlights-row { gap: 52px; align-items: center; padding-inline: 10px; }
+  .photo-row.highlights-row > .highlight-card { width: auto; max-width: 100%; margin-inline: auto; }
+  .photo-row.highlights-row .highlight-open { width: fit-content; max-width: 100%; margin-inline: auto; }
+  .photo-row.highlights-row .highlight-open img {
     width: auto; max-width: 100%;
-    max-height: calc(var(--screen-h, 100svh) - var(--header-h) - 140px);
+    max-height: calc(var(--screen-h, 100svh) - var(--header-h) - 160px);
     margin-inline: auto;
   }
-  .darkroom-foot { margin-top: 28px; }
+  .darkroom-foot { margin-top: 36px; }
 }
 
 /* ---------- About + Refined Archival Ledger ---------- */
@@ -475,14 +481,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 
 .contact-direct { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--muted); }
-#contact-ig { flex-basis: 100%; width: fit-content; }
 .contact-direct .addr {
   color: var(--fg); overflow-wrap: anywhere; text-decoration: underline;
   text-decoration-color: var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1px;
   padding-block: 8px; transition: text-decoration-color var(--dur-1) var(--ease-out);
 }
 .contact-direct .addr:hover { text-decoration-color: var(--fg); }
-.copy-status { flex-basis: 100%; color: var(--accent); min-height: 1.2em; }
 .linkish {
   background: none; border: 0; padding: 8px 0; cursor: pointer; color: var(--accent);
   font-family: var(--font-mono); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.12em;
@@ -603,7 +607,14 @@ button.linkish { white-space: nowrap; }
   .chosen-pill .pill-action { flex: none; }
 }
 
-.site-footer { padding-block: 32px 44px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); }
+.site-footer { padding-block: 36px 48px; display: grid; gap: 20px; color: var(--muted); }
+.footer-contact {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line);
+}
+.footer-contact-lbl { text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.footer-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+.footer-meta .linkish, #contact-ig { white-space: nowrap; }
 
 /* ---------- Portfolio Hub (Unified Scrim-Free Plates) ---------- */
 .sub-title { font-family: var(--font-serif); font-weight: 400; font-size: var(--step-2); line-height: 1.12; letter-spacing: var(--serif-track); word-spacing: var(--serif-word); margin: 0; }

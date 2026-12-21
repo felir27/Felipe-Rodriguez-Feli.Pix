@@ -86,8 +86,9 @@
       </div>
     </div>
 
-    <section class="darkroom-band" id="highlights" aria-label="Selected highlights">
+    <section class="darkroom-band" id="highlights" aria-labelledby="highlights-title">
       <div class="wrap">
+        <h2 class="darkroom-title" id="highlights-title">Selected work</h2>
         <div class="photo-row highlights-row" id="highlights-row"></div>
         <div class="darkroom-foot">
           <a class="darkroom-link mono" href="#all" id="highlights-all-link" data-magnetic>
@@ -136,17 +137,6 @@
                 <span><strong>Details</strong></span>
               </button>
             </nav>
-
-            <div class="contact-direct mono">
-              <span>Email</span>
-              <a class="addr" id="contact-email"></a>
-              <button class="linkish" type="button" id="copy-email">Copy</button>
-              <a id="contact-ig" class="linkish" aria-label="Instagram @feli.pix_" target="_blank" rel="noopener" hidden>
-                <span>@feli.pix_</span>
-                <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M8 6h6v6"/></svg>
-              </a>
-              <span class="copy-status mono" id="copy-status" role="status" aria-live="polite"></span>
-            </div>
           </aside>
 
           <form class="wizard-card" id="contact-form" novalidate>
@@ -369,9 +359,23 @@
 </main>
 
 <footer class="wrap site-footer mono">
-  <span id="footer-copy"></span>
-  <a class="linkish" href="/graduation/">Graduation</a>
-  <button class="linkish" type="button" id="to-top">Back to top</button>
+  <div class="footer-contact">
+    <span class="footer-contact-lbl">Contact</span>
+    <div class="contact-direct">
+      <a class="addr" id="contact-email"></a>
+      <button class="linkish" type="button" id="copy-email">Copy</button>
+      <a id="contact-ig" class="linkish" aria-label="Instagram @feli.pix_" target="_blank" rel="noopener" hidden>
+        <span>@feli.pix_</span>
+        <svg class="ico-inline" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M8 6h6v6"/></svg>
+      </a>
+      <span class="sr-only" id="copy-status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="footer-meta">
+    <span id="footer-copy"></span>
+    <a class="linkish" href="/graduation/">Graduation</a>
+    <button class="linkish" type="button" id="to-top">Back to top</button>
+  </div>
 </footer>
 
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
