@@ -28,6 +28,19 @@
   const svgCheck = () => svgIcon("M4.5 10.5 8.5 14.5 15.5 6.5");
   const svgArrowR = () => svgIcon("M4 10h12M11.5 5.5 16 10l-4.5 4.5");
   const svgCheckDraw = () => { const s = svgCheck(); s.classList.add("ico-check-draw"); return s; };
+  const svgAlert = () => {
+    const ns = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(ns, "svg");
+    s.setAttribute("class", "ico-inline");
+    s.setAttribute("viewBox", "0 0 20 20");
+    s.setAttribute("aria-hidden", "true");
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", "10"); c.setAttribute("cy", "10"); c.setAttribute("r", "7.5");
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", "M10 6.5v4.5M10 13.5h.01");
+    s.append(c, p);
+    return s;
+  };
 
   const fmtDate = (iso) => {
     const d = new Date(iso + "T12:00:00");
@@ -97,21 +110,24 @@
       placed = true;
       group.classList.add("has-glide");
     };
-    if ("ResizeObserver" in window) new ResizeObserver(() => update(true)).observe(group);
+    if ("ResizeObserver" in window) {
+      let roRaf = 0;
+      new ResizeObserver(() => {
+        if (roRaf) return;
+        roRaf = requestAnimationFrame(() => { roRaf = 0; update(true); });
+      }).observe(group);
+    }
     return update;
   }
 
-  // Button to progress: swap a button's contents and morph its width instead of jumping.
+  // Button to progress: swap a button's contents smoothly without animating layout width.
   function morphButton(btn, kids, state) {
-    const w0 = btn.offsetWidth;
     btn.replaceChildren(...kids);
     if (state) btn.dataset.state = state; else delete btn.dataset.state;
     if (reduceMotion.matches) return;
-    const w1 = btn.offsetWidth;
-    if (w0 && Math.abs(w1 - w0) > 1) btn.animate({ width: [`${w0}px`, `${w1}px`] }, { duration: 380, easing: EASE_OUT });
     [...btn.children].forEach((k) => k.animate(
-      { opacity: [0, 1], filter: ["blur(4px)", "blur(0)"], transform: ["scale(0.85)", "none"] },
-      { duration: 300, easing: EASE_OUT }));
+      { opacity: [0, 1], transform: ["scale(0.92)", "none"] },
+      { duration: 240, easing: EASE_OUT }));
   }
 
   const img = (src, alt, sizes, lazy = true) => trackLoad(el("img", { ...imgAttrs(src, sizes), alt: alt || "", loading: lazy ? "lazy" : null, decoding: lazy ? "async" : "sync" }));
@@ -183,11 +199,12 @@
     const facts = [
       ["Awards", PHOTOS.filter((p) => p.award).map((p) => `“${p.title}”: ${p.award}`).join("; "), true],
     ].filter(([, v]) => v);
-    $("#about-facts").replaceChildren(...facts.map(([k, v, isAward]) =>
-      el("div", { class: "ledger-row" },
+    $("#about-facts").replaceChildren(...facts.map(([k, v, isAward]) => {
+      const cls = [isAward ? "is-award" : "", /^[“"‘']/.test(v) ? "has-lead-quote" : ""].filter(Boolean).join(" ") || null;
+      return el("div", { class: "ledger-row" },
         el("dt", { text: k }),
-        el("dd", { class: isAward ? "is-award" : null, text: v }))
-    ));
+        el("dd", { class: cls, text: v }));
+    }));
 
     if (SITE.formAccessKey && !SITE.formEndpoint) SITE.formEndpoint = "https://api.web3forms.com/submit";
     $("#f-submit").textContent = SITE.formEndpoint ? "Send request" : "Open as email draft";
@@ -296,7 +313,7 @@
         btnEl.classList.toggle("active", isCurrent);
         btnEl.classList.toggle("done", isDone);
         if (isCurrent) btnEl.setAttribute("aria-current", "step"); else btnEl.removeAttribute("aria-current");
-        if (isDone) numEl.replaceChildren(svgCheck()); else numEl.textContent = String(n).padStart(2, "0");
+        if (isDone) numEl.replaceChildren(svgCheck(), el("span", { class: "sr-only", text: " (completed)" })); else numEl.textContent = String(n).padStart(2, "0");
         panelEl.hidden = !isCurrent;
       });
     }
@@ -322,6 +339,34 @@
       copyStatus.textContent = `Email selected: ${SITE.email}`;
     }
 
+    const clearInvalid = () => form.querySelectorAll("[aria-invalid]").forEach((f) => {
+      f.removeAttribute("aria-invalid");
+      f.removeAttribute("aria-describedby");
+    });
+    const showStatus = (kind, msg) => {
+      if (kind === "err") {
+        status.setAttribute("role", "alert");
+        status.className = "form-status err";
+        status.replaceChildren(svgAlert(), el("span", {}, el("strong", { text: "Error: " }), msg));
+      } else if (kind === "ok") {
+        status.setAttribute("role", "status");
+        status.className = "form-status ok";
+        status.replaceChildren(svgCheck(), el("span", { text: msg }));
+      } else {
+        status.setAttribute("role", "status");
+        status.className = "form-status";
+        status.textContent = msg;
+      }
+    };
+    form.querySelectorAll("[required]").forEach((f) => {
+      f.addEventListener("input", () => {
+        if (f.hasAttribute("aria-invalid")) {
+          f.removeAttribute("aria-invalid");
+          f.removeAttribute("aria-describedby");
+        }
+      });
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (wiz.step < 3) {
@@ -330,14 +375,16 @@
         else $("#f-name").focus();
         return;
       }
-      status.className = "form-status";
+      clearInvalid();
+      showStatus("", "");
       const bad = [...form.querySelectorAll("[required]")].find((f) => !f.value.trim() || !f.checkValidity());
       if (bad) {
-        const lbl = form.querySelector(`label[for="${bad.id}"]`)?.textContent || "this field";
-        status.className = "form-status err";
-        status.textContent = bad.type === "email" && bad.value.trim()
+        bad.setAttribute("aria-invalid", "true");
+        bad.setAttribute("aria-describedby", "f-status");
+        const lbl = form.querySelector(`label[for="${bad.id}"]`)?.textContent.replace(/\s*\*\s*$/, "").trim() || "this field";
+        showStatus("err", bad.type === "email" && bad.value.trim()
           ? "Please enter a valid email address."
-          : `Please fill in “${lbl}”.`;
+          : `Please fill in “${lbl}”.`);
         bad.focus();
         return;
       }
@@ -356,14 +403,13 @@
         const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(`Photo request: ${wiz.type} (${wiz.city})`)}&body=${encodeURIComponent(body)}`;
         form.dataset.lastMailto = mailto;
         if (!window.__DISABLE_MAILTO_NAV__) location.href = mailto;
-        status.className = "form-status ok";
-        status.textContent = `Your email app should open with this request filled in; press Send there. If nothing opened, email ${SITE.email}.`;
-        showSubmitDone("Opened in your email app");
+        showStatus("ok", `Your email app should open with this request filled in; press Send there. If nothing opened, email ${SITE.email}.`);
+        showSubmitDone("Email draft opened");
         return;
       }
 
       if (!btn.dataset.label) btn.dataset.label = btn.textContent.trim();
-      btn.disabled = true; btn.setAttribute("aria-busy", "true"); status.textContent = "Sending…";
+      btn.disabled = true; btn.setAttribute("aria-busy", "true"); showStatus("", "Sending…");
       morphButton(btn, [el("span", { class: "btn-spinner", "aria-hidden": "true" }), el("span", { text: "Sending" })], "busy");
       try {
         const fd = new FormData(form);
@@ -377,16 +423,18 @@
           fd.set("timing", wiz.date ? `${wiz.date} (${wiz.flex})` : wiz.flex);
         }
         const res = await fetch(SITE.formEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || data.success !== true) {
+          throw new Error((data && data.message) || `HTTP ${res.status} (invalid server response)`);
+        }
         form.reset();
+        clearInvalid();
         wiz.date = "";
         syncWizard();
-        status.className = "form-status ok";
-        status.textContent = "Thanks, your request was sent. I'll reply within 48 hours.";
+        showStatus("ok", "Thanks, your request was sent. I'll reply within 48 hours.");
         showSubmitDone("Request sent");
       } catch (err) {
-        status.className = "form-status err";
-        status.textContent = `Could not send (${err.message}). Please try again or email ${SITE.email}.`;
+        showStatus("err", `Could not send (${err.message}). Please try again or email ${SITE.email}.`);
         resetSubmit();
       } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
     });
@@ -462,12 +510,17 @@
     return Math.max(1.2, w / Math.max(240, h));
   }
   let seqState = null;
+  let resizeRaf = 0;
   window.addEventListener("resize", () => {
-    if (touchScreen && innerWidth === screenW) return;
-    screenW = innerWidth; screenH = innerHeight; applyScreenH();
-    if (!seqState || $("#view-category").hidden) return;
-    const t = rowTarget();
-    if (Math.abs(t - seqState.target) / seqState.target > 0.12) renderCategory(seqState.slug, seqState.kind);
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (touchScreen && innerWidth === screenW) return;
+      screenW = innerWidth; screenH = innerHeight; applyScreenH();
+      if (!seqState || $("#view-category").hidden) return;
+      const t = rowTarget();
+      if (Math.abs(t - seqState.target) / seqState.target > 0.12) renderCategory(seqState.slug, seqState.kind);
+    });
   });
 
   function figure(p, list, lazy, sizes) {
@@ -477,7 +530,7 @@
         el("span", { class: "mono", text: [fmtDate(p.date), exif(p)].filter(Boolean).join(" · ") }),
         awardEl(p)));
   }
-  const awardEl = (p) => p.award ? el("span", { class: "award mono" }, svgStar(), ` ${p.award}`) : null;
+  const awardEl = (p) => p.award ? el("span", { class: "award mono" }, svgStar(), p.award) : null;
 
   function renderCategory(slug, kind) {
     const isShoot = kind === "shoot";
@@ -576,10 +629,12 @@
     });
     subjRow.replaceChildren(mkSubj("All", null), ...SUBJECTS.map((s) => mkSubj(s, s)));
 
-    $("#clear-filters").addEventListener("click", () => {
+    const resetAllFilters = () => {
       Object.assign(flt, { subject: null, color: null, year: "", sort: "new" });
       syncFilters();
-    });
+    };
+    $("#clear-filters").addEventListener("click", resetAllFilters);
+    $("#empty-clear").addEventListener("click", () => { resetAllFilters(); $("#flt-color button")?.focus(); });
     const pressedIn = (sel) => () => $(sel).querySelector('button[aria-pressed="true"]');
     filterGlides = ["#flt-color", "#flt-subject", "#flt-sort-group", "#flt-year-group"].map((sel) => makeGlide($(sel), pressedIn(sel)));
     syncFilters();
@@ -590,7 +645,11 @@
     $("#flt-subject").querySelectorAll(".subj-chip").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.val || null) === flt.subject)));
     $("#flt-sort-group").querySelectorAll("button[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === flt.sort)));
     $("#flt-year-group").querySelectorAll("button[data-year]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.year || "") === flt.year)));
-    $("#funnel-active-dot").hidden = flt.sort === "new" && !flt.year;
+    const funnelCount = (flt.sort !== "new" ? 1 : 0) + (flt.year ? 1 : 0);
+    const badge = $("#funnel-active-badge");
+    badge.hidden = funnelCount === 0;
+    badge.textContent = funnelCount ? String(funnelCount) : "";
+    $("#funnel-toggle").setAttribute("aria-label", funnelCount ? `Sort and filter options (${funnelCount} active)` : "Sort and filter options");
     filterGlides.forEach((g) => g());
 
     const colorOrder = typeof COLOR_ORDER !== "undefined" ? COLOR_ORDER : Object.keys(COLORS);
@@ -609,8 +668,9 @@
       });
 
     const any = flt.subject || flt.color || flt.year;
-    $("#clear-filters").hidden = !any && flt.sort === "new";
-    $("#result-count").textContent = any ? `${filtered.length} of ${PHOTOS.length}` : "";
+    const activeAny = any || flt.sort !== "new";
+    $("#clear-filters").hidden = !activeAny;
+    $("#result-count").textContent = activeAny ? `${filtered.length} of ${PHOTOS.length}` : "";
     $("#grid-empty").hidden = filtered.length > 0;
     $("#grid").replaceChildren(...filtered.map((p, idx) =>
       el("button", {
@@ -620,10 +680,10 @@
       el("span", { class: "tile-frame" }, imgEl(p, true, "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 440px")),
       el("span", { class: "tile-cap" },
         el("span", { class: "tile-title-row" },
-          el("span", { class: "tile-swatch", style: `background:${COLORS[p.color] || "#888"}`, "aria-hidden": "true" }),
+          el("span", { class: "tile-swatch", style: `background:${COLORS[p.color] || COLORS.neutral}`, "aria-hidden": "true" }),
           el("span", { text: p.title })),
         el("span", { class: "mono tile-sub", text: [fmtDate(p.date), p.settings].filter(Boolean).join(" · ") }),
-        p.award ? el("span", { class: "mono tile-award" }, svgStar(), ` ${p.award}`) : null))));
+        p.award ? el("span", { class: "mono tile-award" }, svgStar(), p.award) : null))));
     scanReveal($("#grid"));
   }
 
@@ -734,7 +794,7 @@
     thumbs.forEach((t, i) => {
       const active = i === lb;
       t.classList.toggle("active", active);
-      if (active) t.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      if (active) t.scrollIntoView({ inline: "center", block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
     });
   }
   // Frame-to-frame: the current photo is held as a "ghost" until the next one has decoded, then the two
@@ -762,6 +822,7 @@
       wrap.append(ghost);
     } else {
       ghost = wrap.querySelector(".lb-ghost"); // still showing an earlier frame: keep holding it
+      if (!ghost) { lb = i; drawLightbox(); return; }
       ghost.getAnimations().forEach((a) => a.cancel());
     }
     const from = ghost.style.transform || "none";
@@ -775,13 +836,14 @@
     waitForImg(lbImg, 2500).then(() => {
       if (frameToken !== token || $("#lightbox").hidden) return;
       const drift = fling ? 90 : 40;
+      const outDur = fling ? 240 : 220;
       ghost.animate(
         { opacity: [1, 0], transform: [from, fling ? `translateX(${-dir * innerWidth * 0.55}px) rotate(${-dir * 5}deg)` : `translateX(${-dir * drift}px)`] },
-        { duration: fling ? 380 : 300, easing: EASE_OUT, fill: "forwards" }
+        { duration: outDur, easing: EASE_OUT, fill: "forwards" }
       ).finished.then(() => ghost.remove(), () => {});
       lbImg.style.opacity = "";
-      // Dip through the darkroom: the outgoing frame clears first, then the next one settles in.
-      lbImg.animate({ opacity: [0, 1], transform: [`translateX(${dir * drift}px)`, "none"] }, { duration: 640, delay: fling ? 90 : 150, easing: EASE_APPLE, fill: "backwards" });
+      // Dip through the darkroom: outgoing frame clears completely before next frame settles in.
+      lbImg.animate({ opacity: [0, 1], transform: [`translateX(${dir * drift}px)`, "none"] }, { duration: 480, delay: outDur, easing: EASE_APPLE, fill: "backwards" });
     });
     const n = lbList[(lb + dir + lbList.length) % lbList.length];
     if (n) { const pre = new Image(), a = imgAttrs(n.src, "100vw"); if (a.srcset) { pre.sizes = a.sizes; pre.srcset = a.srcset; } pre.src = n.src; }
@@ -803,12 +865,14 @@
 
     // Velocity tilt swipe: the photo follows the finger, leans with swipe speed, and is flung into the next frame.
     const wrap = $("#lb-wrap"), lbImg = $("#lb-img");
-    let sx = null, sy = 0, lastX = 0, lastT = 0, vx = 0, dragging = false;
-    const settle = () => { lbImg.classList.remove("is-leaving"); lbImg.classList.add("is-settling"); lbImg.style.transform = ""; };
+    let sx = null, sy = 0, lastX = 0, lastT = 0, vx = 0, dragging = false, swipeRaf = 0, pendingTf = "";
+    const cancelSwipeRaf = () => { if (swipeRaf) { cancelAnimationFrame(swipeRaf); swipeRaf = 0; } pendingTf = ""; };
+    const settle = () => { cancelSwipeRaf(); lbImg.classList.remove("is-leaving"); lbImg.classList.add("is-settling"); lbImg.style.transform = ""; };
     wrap.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 1) { sx = null; return; }
+      if (e.touches.length > 1) { sx = null; cancelSwipeRaf(); return; }
       const t = e.touches[0];
       sx = lastX = t.clientX; sy = t.clientY; lastT = e.timeStamp; vx = 0; dragging = false;
+      cancelSwipeRaf();
       lbImg.classList.remove("is-settling", "is-leaving");
     }, { passive: true });
     wrap.addEventListener("touchmove", (e) => {
@@ -821,17 +885,25 @@
       lastX = t.clientX; lastT = e.timeStamp;
       if (reduceMotion.matches) return;
       const tilt = Math.max(-5, Math.min(5, vx * 4));
-      lbImg.style.transform = `translateX(${dx.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+      pendingTf = `translateX(${dx.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+      if (!swipeRaf) {
+        swipeRaf = requestAnimationFrame(() => {
+          swipeRaf = 0;
+          if (pendingTf && dragging) lbImg.style.transform = pendingTf;
+        });
+      }
     }, { passive: true });
     const endSwipe = (e) => {
       if (sx == null) return;
       const dx = e.changedTouches[0].clientX - sx;
       sx = null;
-      if (!dragging) return;
+      if (!dragging) { cancelSwipeRaf(); return; }
       dragging = false;
       const flick = Math.abs(vx) > 0.45 && Math.abs(dx) > 20;
       const dir = (Math.abs(dx) >= 60 || flick) ? (dx < 0 ? 1 : -1) : 0;
-      if (!dir || lbList.length < 2) { settle(); return; }
+      if (swipeRaf) { cancelAnimationFrame(swipeRaf); swipeRaf = 0; }
+      if (!dir || lbList.length < 2) { pendingTf = ""; settle(); return; }
+      if (pendingTf) { lbImg.style.transform = pendingTf; pendingTf = ""; }
       stepLightbox(dir, true); // the dragged photo becomes the ghost and keeps travelling from where the finger left it
     };
     wrap.addEventListener("touchend", endSwipe, { passive: true });
@@ -863,12 +935,12 @@
 
   /* ---------- Apple-style staging: content settles in as it reaches the screen ---------- */
   const REVEAL_SEL = [
-    ".hero-plate-left > *", ".hero-plate-right > *",
+    ".hero-plate > h1", ".hero-plate-right > *",
     ".darkroom-head", ".highlight-card",
     ".about-copy > h2", "#about-text > p", ".ledger", ".about-photo-frame",
     ".booking-head > *", ".wizard-rail", ".wizard-card",
-    ".page-title", ".page-intro", ".back", ".cat-head-row", ".shoot-meta",
-    ".shoots-head", ".shoot", ".series-plate", ".sequence figure", ".cat-next",
+    ".page-title", ".page-intro", ".back", ".shoot-meta",
+    ".sub-title", ".archive-entry-card", ".shoot", ".series-plate", ".sequence figure",
     ".filter-deck", ".tile",
   ].join(", ");
   const revealIO = (!reduceMotion.matches && "IntersectionObserver" in window) ? new IntersectionObserver((entries) => {
@@ -892,7 +964,7 @@
   function scanReveal(root) {
     if (!revealIO || !root) return;
     root.querySelectorAll(REVEAL_SEL).forEach((n) => {
-      if (n.classList.contains("reveal")) return;
+      if (n.classList.contains("reveal") || n.parentElement?.closest(REVEAL_SEL)) return;
       n.classList.add("reveal");
       revealIO.observe(n);
     });
@@ -922,23 +994,26 @@
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
     let active = "";
-    if (h === "portfolio") { show("portfolio"); active = "portfolio"; scrollTopInstant(); }
-    else if (h === "all") { show("all"); active = "all"; scrollTopInstant(); }
-    else if (h.startsWith("cat-")) { show("category"); active = "portfolio"; renderCategory(h.slice(4), "cat"); scrollTopInstant(); }
-    else if (h.startsWith("shoot-")) { show("category"); active = "shoots"; renderCategory(h.slice(6), "shoot"); scrollTopInstant(); }
+    let pageTitle = `${SITE.name} | ${SITE.tagline}`;
+    if (h === "portfolio") { show("portfolio"); active = "portfolio"; pageTitle = `Portfolio | ${SITE.name}`; scrollTopInstant(); }
+    else if (h === "all") { show("all"); active = "all"; pageTitle = `All Photos | ${SITE.name}`; scrollTopInstant(); }
+    else if (h.startsWith("cat-")) { show("category"); active = "portfolio"; const c = catBySlug(h.slice(4)); if (c) pageTitle = `${c.name} | ${SITE.name}`; renderCategory(h.slice(4), "cat"); scrollTopInstant(); }
+    else if (h.startsWith("shoot-")) { show("category"); active = "shoots"; const s = shootBySlug(h.slice(6)); if (s) pageTitle = `${s.name} | ${SITE.name}`; renderCategory(h.slice(6), "shoot"); scrollTopInstant(); }
     else if (h === "shoots") {
       const wasHidden = $("#view-portfolio").hidden;
-      show("portfolio"); active = "shoots";
-      requestAnimationFrame(() => $("#shoots").scrollIntoView({ behavior: wasHidden ? "auto" : "smooth" }));
+      show("portfolio"); active = "shoots"; pageTitle = `Past Shoots | ${SITE.name}`;
+      requestAnimationFrame(() => $("#shoots").scrollIntoView({ behavior: (wasHidden || reduceMotion.matches) ? "auto" : "smooth" }));
     }
     else {
       const wasHidden = $("#view-home").hidden;
       show("home");
       if (h === "about" || h === "contact") {
         active = h;
-        requestAnimationFrame(() => $("#" + h).scrollIntoView({ behavior: wasHidden ? "auto" : "smooth" }));
+        pageTitle = `${h === "about" ? "About" : "Book a Shoot"} | ${SITE.name}`;
+        requestAnimationFrame(() => $("#" + h).scrollIntoView({ behavior: (wasHidden || reduceMotion.matches) ? "auto" : "smooth" }));
       } else scrollTopInstant();
     }
+    document.title = pageTitle;
     document.querySelectorAll("[data-nav]").forEach((a) => {
       if (a.dataset.nav === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
@@ -994,6 +1069,8 @@
     const b = $("#theme-toggle");
     b.setAttribute("aria-checked", String(dark));
     b.title = dark ? "Switch to alabaster light mode" : "Switch to darkroom mode";
+    const mc = $("#meta-theme-color");
+    if (mc) mc.content = dark ? "#0C0B09" : "#F3EFE8";
   }
   function setupTheme() {
     $("#theme-toggle").addEventListener("click", (e) => {
@@ -1020,16 +1097,27 @@
   /* ---------- Magnetic buttons (fine pointers only) ---------- */
   function setupMagnetic() {
     document.querySelectorAll("[data-magnetic]").forEach((b) => {
-      let base = null;
-      b.addEventListener("pointerenter", () => { base = b.getBoundingClientRect(); });
+      let base = null, raf = 0, nextX = 0, nextY = 0;
+      const readBase = () => { base = b.getBoundingClientRect(); };
+      b.addEventListener("pointerenter", readBase);
       b.addEventListener("pointermove", (e) => {
-        if (!finePointer.matches || reduceMotion.matches || !base) return;
+        if (!finePointer.matches || reduceMotion.matches) return;
+        if (!base) readBase();
         const dx = e.clientX - (base.left + base.width / 2), dy = e.clientY - (base.top + base.height / 2);
         const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+        nextX = clamp(dx * 0.22, 8);
+        nextY = clamp(dy * 0.3, 5);
         b.classList.add("is-magnet");
-        b.style.translate = `${clamp(dx * 0.22, 8).toFixed(1)}px ${clamp(dy * 0.3, 5).toFixed(1)}px`;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          b.style.translate = `${nextX.toFixed(1)}px ${nextY.toFixed(1)}px`;
+        });
       });
-      b.addEventListener("pointerleave", () => { base = null; b.classList.remove("is-magnet"); b.style.translate = ""; });
+      b.addEventListener("pointerleave", () => {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        base = null; b.classList.remove("is-magnet"); b.style.translate = "";
+      });
     });
   }
 

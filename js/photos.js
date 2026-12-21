@@ -60,7 +60,7 @@ const CATEGORIES = [
 const SHOOTS = [
   { slug: "hytech-team", name: "HyTech Racing", client: "HyTech Racing", type: "Team & motorsport",
     date: "2026-10-14", location: "Georgia Tech & Kennesaw, GA", cover: "images/hytech-mech.jpg",
-    blurb: "Sub-team portraits with the HT11 car for the team's 'Meet the Leads' series, plus drivers and the car at testing in Kennesaw and on campus." },
+    blurb: "Sub-team portraits with the HT11 car for the team's ‘Meet the Leads’ series, plus drivers and the car at testing in Kennesaw and on campus." },
   { slug: "live-show", name: "Live Show", client: "Monkey Business", type: "Event",
     date: "2026-08-15", location: "Miami, FL", cover: "images/drummer.jpg",
     blurb: "Stage coverage of a Monkey Business set, shot under colored stage light." },

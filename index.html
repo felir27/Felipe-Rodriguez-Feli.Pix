@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F3EFE8" id="meta-theme-color">
 <title>Felipe Rodriguez | Photography</title>
 <meta name="description" content="Felipe Rodriguez, photographer in Miami and Atlanta: headshots, events, team and graduation photos, plus travel, street and motorsport work.">
 <meta name="google-site-verification" content="BaKeZDeE544Ycjw5DAwXXaMCQgPrpIl5-RcPMkHNbB4">
 <link rel="canonical" href="https://felipix.pages.dev/">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Felipe Rodriguez Photography">
 <meta property="og:url" content="https://felipix.pages.dev/">
 <meta property="og:title" content="Felipe Rodriguez | Photography">
 <meta property="og:description" content="Headshots, events, team and graduation photos in Miami and Atlanta.">
 <meta property="og:image" content="https://felipix.pages.dev/images/share-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Neon Speed: a Citroën DS parked outside a lit Paris café at night, photographed by Felipe Rodriguez">
@@ -20,17 +24,20 @@
 <meta name="twitter:title" content="Felipe Rodriguez | Photography">
 <meta name="twitter:description" content="Headshots, events, team and graduation photos in Miami and Atlanta.">
 <meta name="twitter:image" content="https://felipix.pages.dev/images/share-card.jpg">
+<meta name="twitter:image:alt" content="Neon Speed: a Citroën DS parked outside a lit Paris café at night, photographed by Felipe Rodriguez">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Felipe Rodriguez Photography","url":"https://felipix.pages.dev/","image":"https://felipix.pages.dev/images/share-card.jpg","email":"mailto:feliperodriguezgomis@gmail.com","description":"Headshots, events, team and graduation photos in Miami and Atlanta.","areaServed":[{"@type":"City","name":"Miami"},{"@type":"City","name":"Atlanta"}],"founder":{"@type":"Person","name":"Felipe Rodriguez","jobTitle":"Photographer","sameAs":["https://www.instagram.com/feli.pix_/"]},"sameAs":["https://www.instagram.com/feli.pix_/"]}
 </script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<script>try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") { document.documentElement.setAttribute("data-theme", t); var mc = document.getElementById("meta-theme-color"); if (mc) mc.content = t === "dark" ? "#0C0B09" : "#F3EFE8"; } } catch (e) {}</script>
 </head>
 <body>
+<a class="skip-link" href="#app">Skip to content</a>
 
 <header class="site-header" id="site-header">
   <div class="wrap bar">
@@ -57,7 +64,7 @@
   </div>
 </header>
 
-<main id="app">
+<main id="app" tabindex="-1">
   <!-- HOME: spacious 356 interior hero, recessed darkroom highlights, about ledger, guided booking -->
   <section class="view" id="view-home" aria-label="Home">
     <div class="hero">
@@ -210,17 +217,19 @@
                 <div class="chosen-pill-static mono" id="pill-summary-3"></div>
               </div>
 
+              <p class="req-note mono" id="f-req-note">Fields marked <span class="req-mark" aria-hidden="true">*</span> are required.</p>
+
               <div class="step3-fields">
                 <div class="field">
-                  <label for="f-name">Name</label>
+                  <label for="f-name">Name <span class="req-mark" aria-hidden="true">*</span></label>
                   <input id="f-name" name="name" autocomplete="name" required>
                 </div>
                 <div class="field">
-                  <label for="f-email">Email</label>
+                  <label for="f-email">Email <span class="req-mark" aria-hidden="true">*</span></label>
                   <input id="f-email" name="email" type="email" autocomplete="email" required>
                 </div>
                 <div class="field wide">
-                  <label for="f-msg">Details</label>
+                  <label for="f-msg">Details <span class="req-mark" aria-hidden="true">*</span></label>
                   <textarea id="f-msg" name="message" required placeholder="Location, what you'd like photographed, how you'll use the photos…"></textarea>
                 </div>
               </div>
@@ -304,22 +313,24 @@
 
           <div class="funnel-unit" id="funnel-unit">
             <div class="funnel-drawer" id="funnel-drawer" aria-hidden="true" inert>
-              <div class="drawer-group" id="flt-sort-group" role="group" aria-label="Sort order">
-                <span class="drawer-lbl mono">Sort</span>
-                <button class="seg-btn active" type="button" data-sort="new" aria-pressed="true">Newest</button>
-                <button class="seg-btn" type="button" data-sort="old" aria-pressed="false">Oldest</button>
-                <button class="seg-btn" type="button" data-sort="spectrum" aria-pressed="false">Spectrum</button>
-              </div>
-              <span class="drawer-divider" aria-hidden="true"></span>
-              <div class="drawer-group" id="flt-year-group" role="group" aria-label="Filter by year">
-                <span class="drawer-lbl mono">Year</span>
+              <div class="funnel-drawer-inner">
+                <div class="drawer-group" id="flt-sort-group" role="group" aria-label="Sort order">
+                  <span class="drawer-lbl mono">Sort</span>
+                  <button class="seg-btn active" type="button" data-sort="new" aria-pressed="true">Newest</button>
+                  <button class="seg-btn" type="button" data-sort="old" aria-pressed="false">Oldest</button>
+                  <button class="seg-btn" type="button" data-sort="spectrum" aria-pressed="false">Spectrum</button>
+                </div>
+                <span class="drawer-divider" aria-hidden="true"></span>
+                <div class="drawer-group" id="flt-year-group" role="group" aria-label="Filter by year">
+                  <span class="drawer-lbl mono">Year</span>
+                </div>
               </div>
             </div>
             <button class="funnel-btn" id="funnel-toggle" type="button" aria-expanded="false" aria-controls="funnel-drawer" aria-label="Sort and filter options" title="Sort &amp; filter by year">
               <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">
                 <polygon points="3 5 21 5 14 13.5 14 19.5 10 21 10 13.5 3 5"></polygon>
               </svg>
-              <span class="funnel-active-dot" id="funnel-active-dot" hidden></span>
+              <span class="funnel-active-badge mono" id="funnel-active-badge" hidden aria-hidden="true"></span>
             </button>
           </div>
         </div>
@@ -327,14 +338,17 @@
         <div class="filter-bottom-row">
           <div class="subject-row" id="flt-subject" role="group" aria-label="Filter by subject"></div>
           <div class="results-meta">
-            <span class="mono frame-count" id="result-count"></span>
+            <span class="mono frame-count" id="result-count" role="status" aria-live="polite"></span>
             <button class="linkish clear-btn" type="button" id="clear-filters" hidden>Clear filters</button>
           </div>
         </div>
       </div>
 
       <div class="grid" id="grid"></div>
-      <p class="empty" id="grid-empty" hidden>No photos match these filters.</p>
+      <div class="empty" id="grid-empty" role="status" aria-live="polite" hidden>
+        <p>No photos match these filters.</p>
+        <button class="linkish" type="button" id="empty-clear">Reset filters</button>
+      </div>
     </div>
   </section>
 </main>
